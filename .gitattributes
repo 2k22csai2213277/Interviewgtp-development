@@ -1,0 +1,21 @@
+# Normalize text files to LF in the repository and working tree to prevent CRLF noise on Windows.
+* text=auto eol=lf
+
+# Explicitly keep shell scripts LF and Windows scripts CRLF.
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files must never be line-ending normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary

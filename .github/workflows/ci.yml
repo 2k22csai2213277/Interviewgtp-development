@@ -1,0 +1,205 @@
+name: CI Verification Pipeline
+
+on:
+  push:
+    branches: [main, "hardening/*", "fix/*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+      - name: Audit production dependencies
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=high
+      - name: Lint
+        working-directory: server
+        run: npm run lint
+      - name: Typecheck
+        working-directory: server
+        run: npm run typecheck
+      - name: Unit & Security Tests
+        working-directory: server
+        run: npm test
+      - name: Build
+        working-directory: server
+        run: npm run build
+
+  client:
+    name: Client Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: client/package-lock.json
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+      - name: Audit production dependencies
+        working-directory: client
+        run: npm audit --omit=dev --audit-level=high
+      - name: Lint (ESLint + jsx-a11y)
+        working-directory: client
+        run: npm run lint
+      - name: Typecheck
+        working-directory: client
+        run: npm run typecheck
+      - name: Vitest + RTL + MSW Tests
+        working-directory: client
+        run: npm test
+      - name: Build
+        working-directory: client
+        env:
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          VITE_API_URL: http://localhost:4000
+          VITE_LEGAL_COMPANY_NAME: InterviewGPT Staging Inc.
+          VITE_LEGAL_SUPPORT_EMAIL: support@interviewgpt.example
+          VITE_LEGAL_JURISDICTION: Delaware, USA
+          VITE_LEGAL_MAILING_ADDRESS: 100 Market St, Wilmington, DE 19801
+          VITE_LEGAL_EFFECTIVE_DATE: 2026-01-01
+          VITE_LEGAL_REFUND_WINDOW: 7-day
+        run: npm run build
+      - name: Fail if legal placeholders remain in production dist/
+        working-directory: client
+        run: |
+          if grep -rnE "\[(COMPANY LEGAL NAME|SUPPORT EMAIL|JURISDICTION|EFFECTIVE DATE|MAILING ADDRESS|REFUND WINDOW[^\]]*)\]" dist; then
+            echo "ERROR: Legal placeholder strings leaked into production build!"
+            exit 1
+          fi
+
+  postgres-migrations:
+    name: SQL Migrations & RLS Verification
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: interviewgpt_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Supabase shim, migrations 001..019, and RLS verification
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: ci_postgres_password
+          PGDATABASE: interviewgpt_ci
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/ci_bootstrap.sql
+          for file in supabase/migrations/*.sql; do
+            echo "Applying $file..."
+            psql -v ON_ERROR_STOP=1 -f "$file"
+          done
+          # Re-run all migrations once to guarantee idempotency
+          for file in supabase/migrations/*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$file"
+          done
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_verification.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/job_reclaim_verification.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/account_deletion_coverage.sql
+
+  playwright-e2e:
+    name: Playwright E2E & Accessibility
+    needs: [client]
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: client/package-lock.json
+      - name: Install client & Playwright browser
+        working-directory: client
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Build client for preview
+        working-directory: client
+        env:
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          VITE_API_URL: http://localhost:4000
+          VITE_LEGAL_COMPANY_NAME: InterviewGPT Staging Inc.
+          VITE_LEGAL_SUPPORT_EMAIL: support@interviewgpt.example
+          VITE_LEGAL_JURISDICTION: Delaware, USA
+          VITE_LEGAL_MAILING_ADDRESS: 100 Market St, Wilmington, DE 19801
+          VITE_LEGAL_EFFECTIVE_DATE: 2026-01-01
+          VITE_LEGAL_REFUND_WINDOW: 7-day
+        run: npm run build
+      - name: Run Playwright suite
+        working-directory: client
+        run: npx playwright test --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: client/playwright-report
+          retention-days: 7
+
+  staging-live-tests:
+    name: Staging Live Verification Suite
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && !github.event.repository.fork
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci
+      - name: Guard against targeting production Supabase
+        env:
+          STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          PROD_SUPABASE_URL: ${{ secrets.PROD_SUPABASE_URL }}
+        run: |
+          if [ -n "$PROD_SUPABASE_URL" ] && [ "$STAGING_SUPABASE_URL" = "$PROD_SUPABASE_URL" ]; then
+            echo "Refusing to run live tests against production Supabase URL"
+            exit 1
+          fi
+      - name: Run live QA & security tests against staging Supabase
+        working-directory: server
+        env:
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          LIVE_API_URL: ${{ secrets.STAGING_API_URL }}
+          GEMINI_API_KEY: ${{ secrets.STAGING_GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.STAGING_OPENAI_API_KEY }}
+        run: npm run test:live

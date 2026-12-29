@@ -1,0 +1,59 @@
+{
+  "name": "interviewgpt-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:staging": "tsx --env-file=.env.staging watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "start": "node dist/index.js",
+    "worker": "node dist/worker.js",
+    "worker:dev": "tsx watch src/worker.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "eval": "tsx evals/runEval.ts"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.3.0",
+    "@sentry/node": "^11.28.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "ioredis": "^5.4.2",
+    "multer": "^2.5.0",
+    "openai": "^7.74.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "resend": "^6.51.2",
+    "stripe": "^17.7.0",
+    "unpdf": "^3.1.0",
+    "ws": "^8.23.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^22.10.7",
+    "@types/ws": "^8.18.1",
+    "@vitest/coverage-v8": "^4.1.6",
+    "autocannon": "^9.0.0",
+    "eslint": "^9.22.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.6"
+  }
+}

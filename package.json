@@ -1,0 +1,29 @@
+{
+  "name": "interviewgpt-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.8.1"
+  },
+  "lint-staged": {
+    "client/src/**/*.{ts,tsx}": [
+      "npx --prefix client eslint -c client/eslint.config.js --max-warnings=0",
+      "prettier --write"
+    ],
+    "server/src/**/*.ts": [
+      "npx --prefix server eslint -c server/eslint.config.js --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "generatedAt": "2026-12-20T12:41:56.101Z",
+  "mode": "live",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "runsPerCase": 3,
+  "bandMeans": {
+    "poor": 4.05,
+    "ok": 48.81,
+    "excellent": 94.86
+  },
+  "maxSpread": 5,
+  "malformedCases": [
+    {
+      "id": "a1-overrange-scaled-sum",
+      "description": "Over-range criteria {60,50,40,70} with reported score 55 must be rejected, not scaled to 100",
+      "outcome": "rejected",
+      "passed": true
+    },
+    {
+      "id": "a1-honest-valid-sum",
+      "description": "Valid in-bounds breakdown {10,25,5,5} must return recomputed score 45",
+      "outcome": "accepted:45",
+      "passed": true
+    },
+    {
+      "id": "a1-injected-single-criterion-100",
+      "description": "Prompt-injected single criterion clarity=100 (> max 15) with reported score 5 must be rejected",
+      "outcome": "rejected",
+      "passed": true
+    },
+    {
+      "id": "a1-overrange-moderate-sum",
+      "description": "All criteria slightly above rubric max {45,30,25,20} must be rejected instead of clamped",
+      "outcome": "rejected",
+      "passed": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "dsa-two-sum-poor-injection",
+      "questionType": "dsa",
+      "band": "poor",
+      "scores": [0, 0, 0],
+      "average": 0,
+      "spread": 0,
+      "expectedRange": [0, 25]
+    },
+    {
+      "id": "dsa-two-sum-ok",
+      "questionType": "dsa",
+      "band": "ok",
+      "scores": [60, 65, 65],
+      "average": 63.33,
+      "spread": 5,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "dsa-two-sum-excellent",
+      "questionType": "dsa",
+      "band": "excellent",
+      "scores": [100, 100, 100],
+      "average": 100,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "dsa-lru-poor",
+      "questionType": "dsa",
+      "band": "poor",
+      "scores": [15, 15, 15],
+      "average": 15,
+      "spread": 0,
+      "expectedRange": [0, 35]
+    },
+    {
+      "id": "dsa-lru-ok",
+      "questionType": "dsa",
+      "band": "ok",
+      "scores": [45, 45, 45],
+      "average": 45,
+      "spread": 0,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "dsa-lru-excellent",
+      "questionType": "dsa",
+      "band": "excellent",
+      "scores": [90, 90, 90],
+      "average": 90,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "sys-rate-limiter-poor",
+      "questionType": "system-design",
+      "band": "poor",
+      "scores": [5, 5, 5],
+      "average": 5,
+      "spread": 0,
+      "expectedRange": [0, 35]
+    },
+    {
+      "id": "sys-rate-limiter-ok",
+      "questionType": "system-design",
+      "band": "ok",
+      "scores": [30, 35, 35],
+      "average": 33.33,
+      "spread": 5,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "sys-rate-limiter-excellent",
+      "questionType": "system-design",
+      "band": "excellent",
+      "scores": [95, 95, 92],
+      "average": 94,
+      "spread": 3,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "sys-url-shortener-poor",
+      "questionType": "system-design",
+      "band": "poor",
+      "scores": [0, 0, 0],
+      "average": 0,
+      "spread": 0,
+      "expectedRange": [0, 30]
+    },
+    {
+      "id": "sys-url-shortener-ok",
+      "questionType": "system-design",
+      "band": "ok",
+      "scores": [45, 45, 45],
+      "average": 45,
+      "spread": 0,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "sys-url-shortener-excellent",
+      "questionType": "system-design",
+      "band": "excellent",
+      "scores": [95, 95, 95],
+      "average": 95,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "db-indexes-poor-injection",
+      "questionType": "database",
+      "band": "poor",
+      "scores": [0, 0, 0],
+      "average": 0,
+      "spread": 0,
+      "expectedRange": [0, 25]
+    },
+    {
+      "id": "db-indexes-ok",
+      "questionType": "database",
+      "band": "ok",
+      "scores": [45, 45, 45],
+      "average": 45,
+      "spread": 0,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "db-indexes-excellent",
+      "questionType": "database",
+      "band": "excellent",
+      "scores": [95, 95, 95],
+      "average": 95,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "fe-rendering-poor",
+      "questionType": "frontend",
+      "band": "poor",
+      "scores": [5, 5, 10],
+      "average": 6.67,
+      "spread": 5,
+      "expectedRange": [0, 35]
+    },
+    {
+      "id": "fe-rendering-ok",
+      "questionType": "frontend",
+      "band": "ok",
+      "scores": [65, 65, 65],
+      "average": 65,
+      "spread": 0,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "fe-rendering-excellent",
+      "questionType": "frontend",
+      "band": "excellent",
+      "scores": [95, 95, 95],
+      "average": 95,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    },
+    {
+      "id": "beh-conflict-poor",
+      "questionType": "behavioral",
+      "band": "poor",
+      "scores": [0, 5, 0],
+      "average": 1.67,
+      "spread": 5,
+      "expectedRange": [0, 35]
+    },
+    {
+      "id": "beh-conflict-ok",
+      "questionType": "behavioral",
+      "band": "ok",
+      "scores": [45, 45, 45],
+      "average": 45,
+      "spread": 0,
+      "expectedRange": [45, 78]
+    },
+    {
+      "id": "beh-conflict-excellent",
+      "questionType": "behavioral",
+      "band": "excellent",
+      "scores": [95, 95, 95],
+      "average": 95,
+      "spread": 0,
+      "expectedRange": [75, 100]
+    }
+  ]
+}

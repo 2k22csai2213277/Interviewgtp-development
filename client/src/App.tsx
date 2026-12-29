@@ -1,0 +1,294 @@
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import toast from "react-hot-toast";
+import { Navbar } from "./components/layout/Navbar";
+import { AppShellLayout } from "./components/layout/AppShell";
+import { ConsentBanner } from "./components/layout/ConsentBanner";
+import { useAuthStore } from "./store/authStore";
+import { useThemeStore } from "./store/themeStore";
+import { AUTH_STORAGE_KEY, supabase } from "./lib/supabase";
+import { api } from "./services/api";
+import type { Profile } from "./types";
+
+const Landing = lazy(() => import("./pages/Landing"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const QuestionBank = lazy(() => import("./pages/QuestionBank"));
+const Session = lazy(() => import("./pages/Session"));
+const SessionResults = lazy(() => import("./pages/SessionResults"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const MockInterview = lazy(() => import("./pages/MockInterview"));
+const VoiceSession = lazy(() => import("./pages/VoiceSession"));
+const CompanyPacks = lazy(() => import("./pages/CompanyPacks"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Refund = lazy(() => import("./pages/Refund"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+const RouteFallback = () => (
+  <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-slate-50 dark:bg-slate-950">
+    <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-slate-700 dark:border-t-white" />
+  </div>
+);
+
+const ProtectedRoute = ({ children, ready }: { children: ReactNode; ready: boolean }) => {
+  const session = useAuthStore((state) => state.session);
+  if (!ready) {
+    return (
+      <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-slate-700 dark:border-t-white" />
+      </div>
+    );
+  }
+  if (!session?.access_token) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+};
+
+const AppShell = ({ children, ready }: { children: ReactNode; ready: boolean }) => (
+  <ProtectedRoute ready={ready}>
+    <AppShellLayout>{children}</AppShellLayout>
+  </ProtectedRoute>
+);
+
+const PUBLIC_PATHS = new Set(["/", "/auth/callback", "/login", "/signup", "/terms", "/privacy", "/refund"]);
+
+export default function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const setSession = useAuthStore((state) => state.setSession);
+  const setProfile = useAuthStore((state) => state.setProfile);
+  const logout = useAuthStore((state) => state.logout);
+  const syncSystemTheme = useThemeStore((state) => state.syncSystemTheme);
+  const [authReady, setAuthReady] = useState(false);
+  const lastProfileTokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!media) return undefined;
+    const onChange = () => syncSystemTheme();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [syncSystemTheme]);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    const searchParams = new URLSearchParams(location.search);
+    if (location.pathname !== "/auth/callback") {
+      if (/access_token|error/.test(hash)) {
+        void navigate(`/auth/callback${hash}`, { replace: true });
+      } else if (searchParams.has("code")) {
+        void navigate(`/auth/callback${location.search}`, { replace: true });
+      }
+    }
+  }, [location.pathname, location.search, navigate]);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadProfile = (accessToken?: string) => {
+      if (!accessToken || lastProfileTokenRef.current === accessToken) return;
+      lastProfileTokenRef.current = accessToken;
+      void queryClient
+        .fetchQuery({
+          queryKey: ["auth", "me", {}],
+          staleTime: 60_000,
+          queryFn: async () => {
+            const { data } = await api.get<{ profile: Profile }>("/api/auth/me", { showToast: false });
+            return data.profile;
+          }
+        })
+        .then((profile) => {
+          if (active) setProfile(profile);
+        })
+        .catch(() => {
+          if (lastProfileTokenRef.current === accessToken) {
+            lastProfileTokenRef.current = null;
+          }
+        });
+    };
+
+    const bootstrapAuth = async () => {
+      let hadStoredToken = false;
+      try {
+        const rawStored = window.localStorage.getItem(AUTH_STORAGE_KEY);
+        hadStoredToken = Boolean(
+          rawStored && (JSON.parse(rawStored) as { access_token?: string })?.access_token
+        );
+      } catch {
+        hadStoredToken = false;
+      }
+
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
+        let currentSession = data.session;
+
+        if (
+          currentSession?.expires_at &&
+          currentSession.expires_at * 1000 - Date.now() < 30_000 &&
+          currentSession.refresh_token
+        ) {
+          const refreshed = await supabase.auth.refreshSession().catch(() => null);
+          if (refreshed?.data.session?.access_token) {
+            currentSession = refreshed.data.session;
+          }
+        }
+
+        if (!active) return;
+        if (currentSession?.access_token) {
+          setSession(currentSession);
+          loadProfile(currentSession.access_token);
+        } else if (hadStoredToken) {
+          logout();
+          toast.error("Your session expired. Please sign in again.", { id: "session-expired" });
+        }
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+
+    void bootstrapAuth();
+
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        lastProfileTokenRef.current = null;
+        logout();
+        return;
+      }
+      if (
+        (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") &&
+        session?.access_token
+      ) {
+        setSession(session);
+        loadProfile(session.access_token);
+      }
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [logout, queryClient, setProfile, setSession]);
+
+  const isAuthenticated = useAuthStore((state) => Boolean(state.session?.access_token));
+  const showPublicNavbar =
+    PUBLIC_PATHS.has(location.pathname) || (location.pathname === "/pricing" && !isAuthenticated);
+
+  return (
+    <>
+      {showPublicNavbar ? <Navbar /> : null}
+      <Suspense fallback={<RouteFallback />}>
+        <Routes location={location}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route
+            path="/pricing"
+            element={
+              isAuthenticated ? (
+                <AppShell ready={authReady}>
+                  <Pricing />
+                </AppShell>
+              ) : (
+                <Pricing />
+              )
+            }
+          />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/refund" element={<Refund />} />
+          <Route
+            path="/dashboard"
+            element={
+              <AppShell ready={authReady}>
+                <Dashboard />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/questions"
+            element={
+              <AppShell ready={authReady}>
+                <QuestionBank />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/session/:id"
+            element={
+              <AppShell ready={authReady}>
+                <Session />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/sessions/:id/results"
+            element={
+              <AppShell ready={authReady}>
+                <SessionResults />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <AppShell ready={authReady}>
+                <Analytics />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/mock"
+            element={
+              <AppShell ready={authReady}>
+                <MockInterview />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/voice"
+            element={
+              <AppShell ready={authReady}>
+                <VoiceSession />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/company-packs"
+            element={
+              <AppShell ready={authReady}>
+                <CompanyPacks />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/leaderboard"
+            element={
+              <AppShell ready={authReady}>
+                <Leaderboard />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <AppShell ready={authReady}>
+                <Settings />
+              </AppShell>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+      <ConsentBanner />
+    </>
+  );
+}
