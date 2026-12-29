@@ -3,7 +3,7 @@ previews:
 
 services:
   - type: web
-    name: interviewgpt-api-vaibhav1930
+    name: interviewgpt-z7ns
     runtime: node
     rootDir: server
     plan: starter
@@ -47,7 +47,7 @@ services:
       - key: EMAIL_ENABLED
         value: "false"
       - key: CORS_ORIGIN
-        value: https://interviewgpt-vaibhav1930.onrender.com
+        value: https://interview-gpt-3i1i.onrender.com
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: SENTRY_DSN
@@ -64,7 +64,7 @@ services:
         sync: false
 
   - type: web
-    name: interviewgpt-vaibhav1930
+    name: interview-gpt-3i1i
     runtime: static
     rootDir: client
     buildCommand: npm ci && npm run build
@@ -73,7 +73,7 @@ services:
     headers:
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src blob: https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
       - path: /*
         name: Strict-Transport-Security
         value: max-age=31536000; includeSubDomains; preload
@@ -96,7 +96,7 @@ services:
       - key: NODE_VERSION
         value: 22.14.0
       - key: VITE_API_URL
-        value: https://interviewgpt-api-vaibhav1930.onrender.com
+        value: https://interviewgpt-z7ns.onrender.com
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_ANON_KEY

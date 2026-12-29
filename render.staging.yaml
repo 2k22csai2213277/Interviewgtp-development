@@ -1,9 +1,10 @@
+# Development / staging Render Blueprint (backs interviewgtp-development-1 & interviewgtp-development-2)
 previews:
   generation: automatic
 
 services:
   - type: web
-    name: interviewgpt-api-staging
+    name: interviewgtp-development-2
     runtime: node
     rootDir: server
     plan: starter
@@ -47,7 +48,7 @@ services:
       - key: EMAIL_ENABLED
         value: "false"
       - key: CORS_ORIGIN
-        value: https://interviewgpt-staging.onrender.com
+        value: https://interviewgtp-development-1.onrender.com
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: SENTRY_DSN
@@ -60,7 +61,7 @@ services:
         value: disabled
 
   - type: web
-    name: interviewgpt-client-staging
+    name: interviewgtp-development-1
     runtime: static
     rootDir: client
     buildCommand: npm ci && npm run build
@@ -69,7 +70,7 @@ services:
     headers:
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src blob: https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
       - path: /*
         name: Strict-Transport-Security
         value: max-age=31536000; includeSubDomains; preload
@@ -92,7 +93,7 @@ services:
       - key: NODE_VERSION
         value: 22.14.0
       - key: VITE_API_URL
-        value: https://interviewgpt-api-staging.onrender.com
+        value: https://interviewgtp-development-2.onrender.com
       - key: VITE_SUPABASE_URL
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
