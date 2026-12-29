@@ -189,9 +189,20 @@ describe("Task 2.6 background worker, distributed locking & spaced repetition", 
     const prevKey = config.resendApiKey;
     const prevEmailEnabled = config.emailEnabled;
     config.resendApiKey = "re_test_key";
-    config.emailEnabled = true;
     try {
       const { runSpacedRepetitionSweep } = await import("../src/jobs/spacedRepetition");
+
+      // When EMAIL_ENABLED=false, in-app notification still fires but zero Resend calls are made.
+      config.emailEnabled = false;
+      await runSpacedRepetitionSweep();
+      expect(state.insertedNotifications).toHaveLength(1);
+      expect(state.insertedNotifications[0]?.user_id).toBe(USER_OPTED_IN);
+      expect(state.emailsSent).toHaveLength(0);
+
+      // Reset and verify EMAIL_ENABLED=true permits sending to opted-in users.
+      state.insertedNotifications = [];
+      state.updatedProfiles = [];
+      config.emailEnabled = true;
       await runSpacedRepetitionSweep();
 
       expect(state.insertedNotifications).toHaveLength(1);
