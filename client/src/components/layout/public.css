@@ -1,0 +1,214 @@
+.summit-nav {
+  height: 78px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.dark .summit-nav {
+  background: rgba(11, 20, 40, 0.9);
+}
+
+@media (max-width: 759px) {
+  .summit-nav {
+    height: 66px;
+  }
+}
+
+.summit-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: #f6f8fc;
+}
+
+.summit-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
+.summit-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(246, 248, 252, 0.92) 0%,
+    rgba(246, 248, 252, 0.72) 44%,
+    rgba(246, 248, 252, 0.14) 76%,
+    rgba(246, 248, 252, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+.dark .summit-hero {
+  background-color: #0b1428;
+}
+
+.dark .summit-hero-bg {
+  opacity: 0.3;
+  filter: saturate(0.85) brightness(0.75);
+}
+
+.dark .summit-hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 40, 0.86) 0%,
+    rgba(11, 20, 40, 0.62) 55%,
+    rgba(11, 20, 40, 0.92) 100%
+  );
+}
+
+.summit-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  align-items: center;
+  gap: 4%;
+  padding-top: clamp(72px, 6.7vw, 112px);
+  padding-bottom: clamp(122px, 10.4vw, 175px);
+}
+
+.summit-hero-title {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: clamp(60px, 6.36vw, 90px);
+  font-weight: 660;
+  line-height: 1.025;
+  letter-spacing: -0.061em;
+  color: var(--text-ink);
+}
+
+.summit-hero-italic {
+  display: block;
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-weight: 460;
+  font-size: 1.1em;
+  line-height: 0.96;
+  letter-spacing: -0.038em;
+  color: #3158eb;
+}
+
+.dark .summit-hero-italic {
+  color: #abc2ff;
+}
+
+.summit-hero-desc {
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.6;
+  letter-spacing: -0.018em;
+  color: var(--text-muted);
+}
+
+.summit-hero-preview {
+  width: min(95%, 454px);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(200, 214, 239, 0.75);
+  padding: 24px 29px 18px;
+  box-shadow: var(--shadow-hero-preview);
+  justify-self: end;
+}
+
+.dark .summit-hero-preview {
+  background: rgba(20, 32, 57, 0.92);
+  border-color: rgba(73, 93, 130, 0.65);
+}
+
+.summit-section-title {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: clamp(32px, 3.8vw, 52px);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  color: var(--text-ink);
+}
+
+.summit-section-italic {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-weight: 460;
+  font-size: 1.08em;
+  letter-spacing: -0.03em;
+  color: #3158eb;
+}
+
+.dark .summit-section-italic {
+  color: #abc2ff;
+}
+
+.summit-mountain-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  background-color: #eef3ff;
+  border: 1px solid var(--border-default);
+}
+
+.summit-mountain-panel > img.summit-panel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+}
+
+.dark .summit-mountain-panel {
+  background-color: #0f1b33;
+}
+
+.dark .summit-mountain-panel > img.summit-panel-bg {
+  opacity: 0.28;
+}
+
+@media (max-width: 960px) {
+  .summit-hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 40px;
+    padding-top: 56px;
+    padding-bottom: 84px;
+  }
+
+  .summit-hero-preview {
+    justify-self: center;
+    width: min(98%, 434px);
+    border-radius: 21px;
+    padding: 20px 22px 16px;
+  }
+
+  .summit-hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(246, 248, 252, 0.94) 0%,
+      rgba(246, 248, 252, 0.78) 54%,
+      rgba(246, 248, 252, 0.26) 100%
+    );
+  }
+}
+
+@media (max-width: 759px) {
+  .summit-hero-title {
+    font-size: clamp(42px, 12.25vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.055em;
+  }
+
+  .summit-hero-italic {
+    font-size: 1.16em;
+  }
+
+  .summit-hero-grid {
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+}

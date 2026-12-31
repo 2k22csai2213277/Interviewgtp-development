@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, Terminal, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { BrandLogo } from "../ui/BrandLogo";
 import { buttonStyles } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { PUBLIC_NAV_LINKS } from "./navigation";
@@ -11,7 +12,7 @@ export const Navbar = () => {
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -22,25 +23,27 @@ export const Navbar = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-default bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="summit-nav sticky top-0 z-40">
+      <div className="summit-container flex h-full items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-base font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-md"
+          className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
-            <Terminal className="h-4 w-4" aria-hidden="true" />
+          <span className="sm:hidden">
+            <BrandLogo size={30} />
           </span>
-          <span className="font-display tracking-tight">InterviewGPT</span>
+          <span className="hidden sm:inline-flex">
+            <BrandLogo size={35} />
+          </span>
         </Link>
 
-        <nav aria-label="Public navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Public navigation" className="hidden items-center gap-1 lg:flex">
           {PUBLIC_NAV_LINKS.map((link) =>
             link.to.startsWith("/#") ? (
               <a
                 key={link.to}
-                href={link.to.slice(1)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                href={link.to}
+                className="rounded-[10px] px-3.5 py-2 text-[15px] font-medium text-muted transition-colors duration-150 hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 {link.label}
               </a>
@@ -49,10 +52,10 @@ export const Navbar = () => {
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  `rounded-[10px] px-3.5 py-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                     isActive
                       ? "bg-accent-soft text-accent-text"
-                      : "text-muted hover:bg-surface-muted hover:text-ink"
+                      : "text-muted hover:bg-accent-soft hover:text-accent-text"
                   }`
                 }
               >
@@ -62,25 +65,34 @@ export const Navbar = () => {
           )}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
+        <div className="flex items-center gap-2.5">
+          <div className="hidden xl:block">
             <ThemeToggle compact />
           </div>
           <Link
             to="/login"
-            className={buttonStyles({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })}
+            className="hidden min-h-[40px] items-center rounded-[10px] px-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent-text sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             Log in
           </Link>
-          <Link to="/signup" className={buttonStyles({ variant: "primary", size: "sm" })}>
+          <Link
+            to="/signup"
+            className={buttonStyles({
+              variant: "primary",
+              size: "md",
+              className:
+                "hidden h-10 rounded-[12px] px-4 text-[14.5px] min-[430px]:inline-flex sm:h-[42px] sm:px-5"
+            })}
+          >
             Get started
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <button
             type="button"
             aria-label="Toggle navigation"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-default text-ink md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-border-default bg-surface text-ink transition-colors hover:bg-accent-soft hover:text-accent-text lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -92,26 +104,48 @@ export const Navbar = () => {
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-border-default bg-surface px-4 py-3 md:hidden">
+        <div className="border-t border-border-default bg-surface px-5 py-4 shadow-elevated lg:hidden">
           <div className="flex flex-col gap-1">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to.startsWith("/#") ? "/" : link.to}
-                className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {PUBLIC_NAV_LINKS.map((link) =>
+              link.to.startsWith("/#") ? (
+                <a
+                  key={link.to}
+                  href={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-accent-soft hover:text-accent-text"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-accent-soft hover:text-accent-text"
+                >
+                  {link.label}
+                </Link>
+              )
+            )}
             <div className="flex min-h-[44px] items-center justify-between px-3 py-2">
               <span className="text-sm font-medium text-muted">Theme</span>
               <ThemeToggle />
             </div>
             <Link
               to="/login"
-              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted"
+              className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-accent-soft hover:text-accent-text"
             >
               Log in
+            </Link>
+            <Link
+              to="/signup"
+              className={buttonStyles({
+                variant: "primary",
+                size: "md",
+                className: "mt-2 min-h-[44px] w-full rounded-[12px] min-[430px]:hidden"
+              })}
+            >
+              Get started
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

@@ -18,6 +18,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
 import { QueryErrorBanner } from "../components/ui/QueryErrorBanner";
+import { VoiceMark } from "../components/ui/VoiceMark";
 import { useSpeechRecognition, type SpeechStatus } from "../hooks/useSpeechRecognition";
 import { useAuth } from "../hooks/useAuth";
 import { questionsService } from "../services/questions";
@@ -303,6 +304,13 @@ export default function VoiceSession() {
 
         <Card>
           <CardContent className="space-y-4">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-border-default bg-blue-50/60 py-4 dark:bg-blue-950/40">
+              <VoiceMark size={92} state={speech.listening ? "listening" : "idle"} />
+              <p className="mt-2 text-xs font-semibold text-accent-text">
+                {speech.listening ? "Listening to your answer…" : "Ready when you are"}
+              </p>
+            </div>
+
             <div
               className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-sm font-medium ${statusMeta.box}`}
               role="status"

@@ -122,9 +122,9 @@ export default function SessionResults() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#0F1110";
+    ctx.fillStyle = "#0B1428";
     ctx.fillRect(0, 0, 900, 500);
-    ctx.fillStyle = "#F3F5F4";
+    ctx.fillStyle = "#F5F8FF";
     ctx.font = "bold 48px Arial";
     ctx.fillText("InterviewGPT Result", 60, 90);
     ctx.font = "bold 96px Arial";
@@ -135,7 +135,7 @@ export default function SessionResults() {
     );
     ctx.font = "28px Arial";
     ctx.fillText(`${modeLabel(session?.mode)} session`, 60, 300);
-    ctx.fillStyle = "#0F6E7A";
+    ctx.fillStyle = "#3158EB";
     ctx.fillRect(60, 360, 420, 18);
     setShareReady(true);
     toast.success("Share card generated below");

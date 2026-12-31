@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 840" width="1440" height="840">
+  <defs>
+    <style>
+      .h-title   { font-family: "Segoe UI", Arial, sans-serif; font-size: 34px; font-weight: 800; fill: #F8FAFC; letter-spacing: 0.4px; }
+      .h-sub     { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; fill: #94A3B8; }
+      .col-hdr   { font-family: "Consolas", "Cascadia Code", monospace; font-size: 12px; font-weight: 700; fill: #14B8A6; letter-spacing: 1.5px; text-transform: uppercase; }
+      .zone      { fill: #0D1119; stroke: #232B3A; stroke-width: 1.5; rx: 12; }
+      .card      { fill: #131924; stroke: #2D384B; stroke-width: 1.5; rx: 10; }
+      .card-teal { fill: #102026; stroke: #14B8A6; stroke-width: 2; rx: 10; }
+      .card-gold { fill: #1C1810; stroke: #F5A623; stroke-width: 2; rx: 10; }
+      .card-mut  { fill: #141720; stroke: #475569; stroke-width: 1.4; stroke-dasharray: 5 4; rx: 8; }
+      .sub-card  { fill: #0E131C; stroke: #263144; stroke-width: 1.2; rx: 7; }
+      .c-title   { font-family: "Segoe UI", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #F8FAFC; }
+      .c-sub     { font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; fill: #94A3B8; }
+      .c-item    { font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; fill: #CBD5E1; }
+      .c-gold    { font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #F5A623; }
+      .c-teal    { font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #2DD4BF; }
+      .c-red     { font-family: "Consolas", monospace; font-size: 11.5px; font-weight: 700; fill: #FCA5A5; }
+      .edge-t    { font-family: "Consolas", monospace; font-size: 11.5px; font-weight: 700; fill: #2DD4BF; }
+      .edge-g    { font-family: "Consolas", monospace; font-size: 11.5px; font-weight: 700; fill: #F5A623; }
+      .edge-s    { font-family: "Consolas", monospace; font-size: 11.5px; fill: #94A3B8; }
+      .wire-t    { fill: none; stroke: #14B8A6; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-g    { fill: none; stroke: #F5A623; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-s    { fill: none; stroke: #64748B; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-dash { fill: none; stroke: #94A3B8; stroke-width: 1.8; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+      .pill      { fill: #111822; stroke: #293548; stroke-width: 1.2; rx: 6; }
+      .pill-txt  { font-family: "Segoe UI", Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #CBD5E1; text-anchor: middle; }
+    </style>
+    <marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#14B8A6" />
+    </marker>
+    <marker id="a-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#F5A623" />
+    </marker>
+    <marker id="a-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94A3B8" />
+    </marker>
+  </defs>
+
+  <!-- DARK GRADIENT BACKDROP -->
+  <rect x="0" y="0" width="1440" height="840" fill="#080B10" />
+
+  <!-- ================= HEADER ================= -->
+  <rect x="28" y="24" width="6" height="54" rx="3" fill="#14B8A6" />
+  <text x="48" y="52" class="h-title">InterviewGPT <tspan fill="#14B8A6">High-Level Architecture</tspan></text>
+  <text x="48" y="75" class="h-sub">End-to-End Platform Overview: Frontend SPA, API &amp; Async Worker Tier, Multi-Provider AI, Data Layer &amp; External Services</text>
+
+  <rect x="1152" y="28" width="260" height="44" rx="8" fill="#111822" stroke="#14B8A6" stroke-width="1.4" />
+  <text x="1282" y="47" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#2DD4BF" text-anchor="middle">ARCHITECTURE OVERVIEW</text>
+  <text x="1282" y="64" font-family="Consolas, monospace" font-size="11.5" fill="#94A3B8" text-anchor="middle">Prod &amp; Staging Isolated</text>
+
+  <!-- ================= FOUR MAIN COLUMN ZONES ================= -->
+  <!-- Column 1: Client Layer -->
+  <rect x="28" y="102" width="266" height="646" class="zone" />
+  <text x="46" y="128" class="col-hdr">1. Client &amp; Delivery</text>
+
+  <!-- Column 2: API & Edge Layer -->
+  <rect x="330" y="102" width="322" height="646" class="zone" />
+  <text x="348" y="128" class="col-hdr">2. Security Edge &amp; API</text>
+
+  <!-- Column 3: AI & Async Processing -->
+  <rect x="688" y="102" width="332" height="646" class="zone" />
+  <text x="706" y="128" class="col-hdr">3. AI &amp; Background Processing</text>
+
+  <!-- Column 4: Data & Integrations -->
+  <rect x="1056" y="102" width="356" height="646" class="zone" />
+  <text x="1074" y="128" class="col-hdr">4. Data &amp; External Services</text>
+
+  <!-- ================= COLUMN 1: CLIENT ================= -->
+  <!-- Users Card -->
+  <rect x="46" y="154" width="230" height="100" class="card" />
+  <circle cx="80" cy="196" r="18" fill="#182232" stroke="#14B8A6" stroke-width="1.8" />
+  <circle cx="80" cy="191" r="6" fill="none" stroke="#E2E8F0" stroke-width="1.8" />
+  <path d="M 69 207 C 69 199, 91 199, 91 207" fill="none" stroke="#E2E8F0" stroke-width="1.8" />
+  <text x="110" y="191" class="c-title">Candidates</text>
+  <text x="110" y="211" class="c-sub">Desktop &amp; Mobile Web</text>
+  <text x="110" y="232" class="c-teal">HTTPS • Strict CSP</text>
+
+  <!-- Arrow Users -> SPA -->
+  <line x1="161" y1="256" x2="161" y2="296" class="wire-t" marker-end="url(#a-teal)" />
+
+  <!-- React 18 SPA Card -->
+  <rect x="46" y="304" width="230" height="404" class="card-teal" />
+  <text x="64" y="334" class="c-title">React 18 Web App</text>
+  <text x="64" y="354" class="c-sub">Vite + TypeScript • Render Static</text>
+
+  <rect x="62" y="376" width="198" height="68" class="sub-card" />
+  <text x="74" y="398" class="c-teal">Interview Modules</text>
+  <text x="74" y="417" class="c-item">• Written, Code (Monaco)</text>
+  <text x="74" y="434" class="c-item">• 4-Phase Mock &amp; Voice UI</text>
+
+  <rect x="62" y="458" width="198" height="68" class="sub-card" />
+  <text x="74" y="480" class="c-teal">Auth &amp; Offline Drafts</text>
+  <text x="74" y="499" class="c-item">• PKCE / Google OAuth</text>
+  <text x="74" y="516" class="c-item">• Conflict-Safe Local Drafts</text>
+
+  <rect x="62" y="540" width="198" height="68" class="sub-card" />
+  <text x="74" y="562" class="c-teal">Progress &amp; Billing</text>
+  <text x="74" y="581" class="c-item">• Topic Analytics &amp; Streaks</text>
+  <text x="74" y="598" class="c-item">• Opt-In Privacy Leaderboard</text>
+
+  <rect x="62" y="622" width="198" height="68" class="sub-card" />
+  <text x="74" y="644" class="c-teal">Reports &amp; Export</text>
+  <text x="74" y="663" class="c-item">• Hiring Scorecard Results</text>
+  <text x="74" y="680" class="c-item">• Client PDF &amp; PNG Cards</text>
+
+  <!-- ================= COLUMN 2: SECURITY EDGE & API ================= -->
+  <!-- Security Edge Card -->
+  <rect x="348" y="154" width="286" height="122" class="card" />
+  <text x="366" y="184" class="c-title">Security &amp; Traffic Edge</text>
+  <text x="366" y="205" class="c-sub">Cloudflare / Render Proxy Layer</text>
+  <text x="366" y="230" class="c-item">• TLS, CORS Allowlist &amp; Proxy Hops</text>
+  <text x="366" y="250" class="c-item">• Redis Lua Rate Limiting (429 Guard)</text>
+
+  <!-- Arrow Security Edge -> API -->
+  <line x1="491" y1="278" x2="491" y2="318" class="wire-t" marker-end="url(#a-teal)" />
+
+  <!-- Express 5 API Card -->
+  <rect x="348" y="326" width="286" height="382" class="card-teal" />
+  <text x="366" y="356" class="c-title">Express 5 REST &amp; SSE API</text>
+  <text x="366" y="376" class="c-sub">Stateless Node.js 22 • Render Web</text>
+
+  <rect x="364" y="396" width="254" height="64" class="sub-card" />
+  <text x="376" y="418" class="c-teal">Auth &amp; Entitlements</text>
+  <text x="376" y="436" class="c-item">JWKS / JWT Verify • Revocation Cache</text>
+  <text x="376" y="452" class="c-item">UTC Quotas &amp; Auto Refunds</text>
+
+  <rect x="364" y="472" width="254" height="64" class="sub-card" />
+  <text x="376" y="494" class="c-teal">Interview &amp; Scoring Engine</text>
+  <text x="376" y="512" class="c-item">Session Lifecycle &amp; Rubric Bounds</text>
+  <text x="376" y="528" class="c-item">Streaming Mock Room (15-Turn Cap)</text>
+
+  <rect x="364" y="548" width="254" height="64" class="sub-card" />
+  <text x="376" y="570" class="c-teal">Resume &amp; Analytics API</text>
+  <text x="376" y="588" class="c-item">PDF Validation, Parsing &amp; Skill Match</text>
+  <text x="376" y="604" class="c-item">Server-Authoritative Mastery Updates</text>
+
+  <rect x="364" y="624" width="254" height="64" class="sub-card" />
+  <text x="376" y="646" class="c-teal">Billing &amp; Compliance</text>
+  <text x="376" y="664" class="c-item">Stripe Checkout, Portal &amp; Webhooks</text>
+  <text x="376" y="680" class="c-item">Data Export &amp; Account Deletion Queue</text>
+
+  <!-- ================= COLUMN 3: AI & ASYNC LAYER ================= -->
+  <!-- AI Orchestration Card -->
+  <rect x="706" y="154" width="296" height="254" class="card-gold" />
+  <text x="724" y="184" class="c-title">AI Evaluation &amp; Failover</text>
+  <text x="724" y="204" class="c-sub">Circuit Breaker + Schema Guard</text>
+
+  <rect x="722" y="222" width="264" height="72" class="sub-card" />
+  <text x="734" y="244" class="c-gold">Primary: Google Gemini</text>
+  <text x="734" y="263" class="c-item">• Gemini 2.5 Flash Scoring &amp; Mock Turns</text>
+  <text x="734" y="281" class="c-item">• 4 Retries + Rubric Re-Validation</text>
+
+  <rect x="722" y="308" width="264" height="82" class="sub-card" />
+  <text x="734" y="330" class="c-gold">Failover &amp; Vectors: OpenAI</text>
+  <text x="734" y="349" class="c-item">• GPT-4o-mini Automatic Failover</text>
+  <text x="734" y="367" class="c-item">• Off-Topic Embedding Similarity Gate</text>
+  <text x="734" y="383" class="c-sub">  (Quota auto-refunded if both fail)</text>
+
+  <!-- Async Worker & Queue Card -->
+  <rect x="706" y="446" width="296" height="262" class="card" />
+  <text x="724" y="476" class="c-title">Async Jobs &amp; Worker</text>
+  <text x="724" y="496" class="c-sub">Postgres Queue + worker.ts Loops</text>
+
+  <rect x="722" y="514" width="264" height="64" class="sub-card" />
+  <text x="734" y="536" class="c-teal">Job Queue (SKIP LOCKED)</text>
+  <text x="734" y="554" class="c-item">• Async Mock Hiring Scorecards</text>
+  <text x="734" y="570" class="c-item">• 5-Step Stripe + Storage Deletion</text>
+
+  <rect x="722" y="592" width="264" height="98" class="sub-card" />
+  <text x="734" y="614" class="c-teal">Distributed-Locked Crons</text>
+  <text x="734" y="633" class="c-item">• Spaced Repetition In-App Reminders</text>
+  <text x="734" y="651" class="c-item">• Annual Question Bank Refresh</text>
+  <text x="734" y="669" class="c-item">• 30-Day AI Audit Log Retention</text>
+
+  <!-- ================= COLUMN 4: DATA & EXTERNAL SERVICES ================= -->
+  <!-- Supabase Unified Platform Card -->
+  <rect x="1074" y="154" width="320" height="292" class="card-teal" />
+  <text x="1092" y="184" class="c-title">Supabase Managed Backend</text>
+  <text x="1092" y="204" class="c-sub">RLS, Column Grants &amp; Migrations 001–019</text>
+
+  <rect x="1090" y="220" width="288" height="68" class="sub-card" />
+  <text x="1102" y="242" class="c-teal">PostgreSQL 15+ &amp; pgvector</text>
+  <text x="1102" y="260" class="c-item">14 Core Tables, 11 RPCs &amp; 5 Triggers</text>
+  <text x="1102" y="276" class="c-item">questions_public Free View • Opt-In Privacy</text>
+
+  <rect x="1090" y="298" width="138" height="62" class="sub-card" />
+  <text x="1102" y="320" class="c-teal">Auth (PKCE)</text>
+  <text x="1102" y="338" class="c-item">Email &amp; Google</text>
+  <text x="1102" y="352" class="c-item">JWT Sessions</text>
+
+  <rect x="1240" y="298" width="138" height="62" class="sub-card" />
+  <text x="1252" y="320" class="c-teal">Private Storage</text>
+  <text x="1252" y="338" class="c-item">resumes Bucket</text>
+  <text x="1252" y="352" class="c-item">10 MB PDFs</text>
+
+  <rect x="1090" y="370" width="288" height="58" class="sub-card" />
+  <text x="1102" y="392" class="c-teal">Supabase Realtime</text>
+  <text x="1102" y="410" class="c-item">Pushes live evaluation updates to Browser</text>
+
+  <!-- Upstash Redis Card -->
+  <rect x="1074" y="462" width="320" height="96" class="card" />
+  <text x="1092" y="490" class="c-title">Upstash Redis (TLS)</text>
+  <text x="1092" y="510" class="c-item">• Analytics &amp; Leaderboard Cache (120s TTL)</text>
+  <text x="1092" y="528" class="c-item">• Rate-Limit Store &amp; Revoked JWT PubSub</text>
+  <text x="1092" y="546" class="c-sub">• Distributed Worker Locks (Postgres fallback)</text>
+
+  <!-- External SaaS Integrations -->
+  <rect x="1074" y="574" width="320" height="134" class="card" />
+  <text x="1092" y="600" class="c-title">Integrations &amp; Controls</text>
+
+  <rect x="1090" y="612" width="138" height="80" class="sub-card" />
+  <text x="1102" y="634" class="c-gold">Stripe</text>
+  <text x="1102" y="652" class="c-item">Checkout &amp; Portal</text>
+  <text x="1102" y="668" class="c-item">Signed Webhooks</text>
+  <text x="1102" y="684" class="c-sub">Live gated pre-B</text>
+
+  <rect x="1240" y="612" width="138" height="80" class="card-mut" />
+  <text x="1250" y="634" class="c-red">Resend / Sandbox</text>
+  <text x="1250" y="652" class="c-item">EMAIL_ENABLED</text>
+  <text x="1250" y="668" class="c-red">= false (Gated)</text>
+  <text x="1250" y="684" class="c-sub">Code Exec OFF</text>
+
+  <!-- ================= CROSS-TIER FLOW ARROWS ================= -->
+  <!-- 1. Browser -> Security Edge (Primary HTTPS / SSE) -->
+  <path d="M 276 340 L 308 340 L 308 215 L 340 215" class="wire-t" marker-end="url(#a-teal)" />
+  <text x="296" y="203" class="edge-t" text-anchor="middle">HTTPS</text>
+
+  <!-- Direct Browser -> Supabase (PKCE Auth + Realtime Subscription cleanly along y=738) -->
+  <path d="M 262 710 L 262 740 L 1054 740 L 1054 398 L 1082 398" class="wire-dash" marker-end="url(#a-slate)" />
+  <rect x="442" y="729" width="234" height="18" rx="4" fill="#080B10" />
+  <text x="559" y="742" class="edge-s" text-anchor="middle">PKCE OAuth &amp; Realtime Updates</text>
+
+  <!-- 2. API -> AI Orchestration -->
+  <path d="M 634 404 L 668 404 L 668 278 L 698 278" class="wire-g" marker-end="url(#a-gold)" />
+  <text x="668" y="264" class="edge-g" text-anchor="middle">Prompt</text>
+
+  <!-- 3. API -> Async Queue -->
+  <path d="M 634 554 L 698 554" class="wire-t" marker-end="url(#a-teal)" />
+  <text x="666" y="544" class="edge-t" text-anchor="middle">Enqueue</text>
+
+  <!-- 4. API & Worker -> Supabase (routed strictly in inter-card gap y=424, NEVER crossing cards!) -->
+  <path d="M 634 468 L 672 468 L 672 422 L 1026 422 L 1026 254 L 1082 254" class="wire-t" marker-end="url(#a-teal)" />
+  <path d="M 1002 528 L 1026 528 L 1026 254" class="wire-s" />
+
+  <!-- 5. API -> Upstash Redis (routed cleanly above Async card at y=434 -> x=1040 -> y=504) -->
+  <path d="M 634 494 L 680 494 L 680 434 L 1040 434 L 1040 504 L 1066 504" class="wire-s" marker-end="url(#a-slate)" />
+
+  <!-- 6. API & Worker -> Stripe / Gated Resend (at y=716 cleanly separated from y=740 PKCE rail) -->
+  <path d="M 634 654 L 672 654 L 672 716 L 1042 716 L 1042 652 L 1082 652" class="wire-g" marker-end="url(#a-gold)" />
+  <path d="M 1002 642 L 1066 642" class="wire-s" marker-end="url(#a-slate)" />
+
+  <!-- ================= BOTTOM FOUNDATION BAR: OBSERVABILITY & GOVERNANCE ================= -->
+  <rect x="28" y="758" width="1384" height="64" class="zone" />
+  <text x="46" y="779" class="col-hdr">Observability, Safety &amp; Governance</text>
+
+  <rect x="46" y="788" width="318" height="24" class="pill" />
+  <text x="205" y="804" class="pill-txt">Pino Structured Logs + Request Redaction</text>
+
+  <rect x="382" y="788" width="324" height="24" class="pill" />
+  <text x="544" y="804" class="pill-txt">Consent-Gated Sentry Error Tracking (FE &amp; BE)</text>
+
+  <rect x="724" y="788" width="330" height="24" class="pill" />
+  <text x="889" y="804" class="pill-txt">/health, /ready Schema Check &amp; /metrics Telemetry</text>
+
+  <rect x="1072" y="788" width="322" height="24" class="pill" />
+  <text x="1233" y="804" class="pill-txt">RLS Guards, Quota Enforcement &amp; Privacy 019</text>
+</svg>

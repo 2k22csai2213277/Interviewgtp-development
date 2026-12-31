@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import toast from "react-hot-toast";
+import { BrandLogo } from "../components/ui/BrandLogo";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { PageWrapper } from "../components/layout/PageWrapper";
@@ -43,60 +44,71 @@ export default function Signup() {
   };
 
   return (
-    <PageWrapper className="min-h-[calc(100vh-64px)] bg-slate-50 dark:bg-slate-950">
-      <div className="mx-auto grid min-h-[calc(100vh-64px)] max-w-5xl items-center gap-8 px-4 py-10 lg:grid-cols-2">
-        <section className="hidden rounded-2xl border border-slate-800 bg-slate-950 p-8 text-white dark:bg-slate-900 lg:block">
-          <div className="space-y-6">
-            <h1 className="font-display text-3xl font-bold leading-tight">
-              Train with structured feedback, not generic praise.
+    <PageWrapper className="min-h-[calc(100vh-78px)] bg-canvas text-ink">
+      <div className="mx-auto grid min-h-[calc(100vh-78px)] max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
+        {/* Atmospheric Summit Panel — below form on mobile, left on desktop */}
+        <section className="summit-mountain-panel order-2 flex flex-col justify-between p-7 sm:p-9 lg:order-1 lg:min-h-[540px]">
+          <img src="/summit.webp" alt="" className="summit-panel-bg" aria-hidden="true" />
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/90 via-white/75 to-blue-50/80 dark:from-slate-950/90 dark:via-slate-900/80 dark:to-slate-950/95"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 space-y-6">
+            <BrandLogo size={32} />
+            <h1 className="font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[34px]">
+              Structured feedback, <span className="summit-section-italic block">not generic praise.</span>
             </h1>
-            <p className="text-sm leading-6 text-slate-400">
-              Create your workspace to practice annual curated problems, run timed resume mock interviews, and
-              track real topic mastery.
+            <p className="max-w-md text-sm leading-6 text-muted">
+              Create your workspace to practice annual curated problems, run timed resume mock interviews with
+              Zara, and track real topic mastery.
             </p>
-            <ul className="space-y-3 border-t border-slate-800 pt-6 text-sm text-slate-200">
-              {[
-                "100-point rubric breakdown per answer",
-                "Friendly, Standard, and Ruthless interviewer modes",
-                "Annual original question bank updates",
-                "Exportable PDF & email hiring scorecards"
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
           </div>
+
+          <ul className="relative z-10 mt-8 space-y-3 border-t border-border-default pt-6 text-sm text-ink">
+            {[
+              "100-point rubric breakdown per answer",
+              "Friendly, Standard, and Ruthless interviewer modes",
+              "Annual original question bank updates",
+              "Exportable PDF & saved hiring scorecards"
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        {/* Form card — first on mobile, right on desktop */}
+        <section className="summit-card order-1 p-6 shadow-elevated sm:p-9 lg:order-2">
           <div className="mb-6">
-            <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
               Create your account
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-sm text-muted">
               Free access to daily questions and practice analytics.
             </p>
           </div>
 
           <Button
-            className="w-full"
+            className="min-h-[44px] w-full"
             variant="outline"
             type="button"
             onClick={googleSignup}
             loading={oauthPending}
           >
-            <Chrome className="h-4 w-4" />
+            <Chrome className="h-4 w-4" aria-hidden="true" />
             Continue with Google
           </Button>
 
           <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-              or with email
-            </span>
-            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span className="h-px flex-1 bg-border-default" />
+            <span className="text-xs font-semibold uppercase tracking-wide text-subtle">or with email</span>
+            <span className="h-px flex-1 bg-border-default" />
           </div>
 
           <form className="space-y-4" onSubmit={form.handleSubmit((values) => signupMutation.mutate(values))}>
@@ -119,34 +131,31 @@ export default function Signup() {
               label="Password"
               type="password"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder="At least 10 characters"
               {...form.register("password")}
               error={form.formState.errors.password?.message}
             />
-            <Button type="submit" className="w-full" loading={signupMutation.isPending}>
+            <Button type="submit" className="min-h-[44px] w-full" loading={signupMutation.isPending}>
               Create free account
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-xs leading-5 text-slate-600 dark:text-slate-400">
+          <p className="mt-4 text-center text-xs leading-5 text-subtle">
             By signing up, you agree to our{" "}
-            <Link className="font-semibold text-blue-700 hover:underline dark:text-blue-400" to="/terms">
+            <Link className="font-semibold text-accent-text hover:underline" to="/terms">
               Terms
             </Link>{" "}
             and{" "}
-            <Link className="font-semibold text-blue-700 hover:underline dark:text-blue-400" to="/privacy">
+            <Link className="font-semibold text-accent-text hover:underline" to="/privacy">
               Privacy &amp; AI Processing Policy
             </Link>
             .
           </p>
 
-          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-6 text-center text-sm text-muted">
             Already have an account?{" "}
-            <Link
-              className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-              to="/login"
-            >
+            <Link className="font-semibold text-accent-text hover:underline" to="/login">
               Log in
             </Link>
           </p>

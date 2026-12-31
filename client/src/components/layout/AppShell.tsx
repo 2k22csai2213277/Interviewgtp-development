@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, Terminal } from "lucide-react";
+import { Menu, Sparkles } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 import { AccountMenu } from "./AccountMenu";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { APP_NAV_ITEMS } from "./navigation";
+import { BrandLogo } from "../ui/BrandLogo";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useAuth } from "../../hooks/useAuth";
 
 const SIDEBAR_COLLAPSED_KEY = "interviewgpt:sidebar-collapsed";
 
@@ -39,12 +41,13 @@ const applyInert = (el: HTMLElement | null, inert: boolean) => {
     el.removeAttribute("inert");
     el.removeAttribute("aria-hidden");
   }
-  // Keep JS property in sync for browsers supporting HTMLElement.inert
   (el as HTMLElement & { inert?: boolean }).inert = inert;
 };
 
 export const AppShellLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
+  const { profile } = useAuth();
+  const isFree = profile?.plan !== "pro" && profile?.plan !== "enterprise";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [overlayActive, setOverlayActiveState] = useState(false);
   const [collapsed, setCollapsed] = useState(() => {
@@ -111,38 +114,45 @@ export const AppShellLayout = ({ children }: { children: ReactNode }) => {
           <header
             ref={headerRef}
             data-shell-nav="header"
-            className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border-default bg-surface/95 px-4 backdrop-blur sm:px-6"
+            className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-default bg-white/95 px-4 backdrop-blur-[16px] dark:bg-slate-950/95 sm:px-6"
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 aria-label="Open navigation menu"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <Link
                 to="/dashboard"
                 aria-label="InterviewGPT home"
-                className="flex shrink-0 items-center gap-2 font-bold text-ink lg:hidden"
+                className="inline-flex shrink-0 items-center lg:hidden"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-white">
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
+                <BrandLogo size={30} showWordmark={false} />
               </Link>
-              <span className="hidden truncate text-sm font-medium text-muted sm:inline">
+              <span className="hidden truncate text-[15px] font-semibold tracking-[-0.01em] text-ink sm:inline">
                 {getRouteTitle(location.pathname)}
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2.5">
+              {isFree ? (
+                <Link
+                  to="/pricing"
+                  className="hidden items-center gap-1.5 rounded-[10px] border border-blue-200 bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent-text transition-colors hover:bg-blue-100 dark:border-[#2C4782] dark:hover:bg-[#243F7A] md:inline-flex"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Explore Pro
+                </Link>
+              ) : null}
               <ThemeToggle compact />
               <AccountMenu />
             </div>
           </header>
 
-          <main id="main-content" className="min-w-0 flex-1 pb-20 lg:pb-0">
+          <main id="main-content" className="summit-enter min-w-0 flex-1 pb-20 lg:pb-0">
             {children}
           </main>
         </div>

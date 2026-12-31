@@ -69,7 +69,7 @@ export const TopicBarChart = ({ data = [], onEmptyAction }: TopicBarChartProps) 
           margin={{ top: 6, right: 16, left: 0, bottom: 6 }}
           barCategoryGap="24%"
         >
-          <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={isDark ? "#272D2B" : "#DFDFDA"} />
+          <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={isDark ? "#2A3A57" : "#DFE5F0"} />
           <XAxis
             type="number"
             domain={[0, 100]}
@@ -77,7 +77,7 @@ export const TopicBarChart = ({ data = [], onEmptyAction }: TopicBarChartProps) 
             tickFormatter={(v) => `${v}%`}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: isDark ? "#9AA39F" : "#4B4B45", fontSize: 11 }}
+            tick={{ fill: isDark ? "#A1B1CE" : "#465570", fontSize: 11 }}
           />
           <YAxis
             type="category"
@@ -86,25 +86,25 @@ export const TopicBarChart = ({ data = [], onEmptyAction }: TopicBarChartProps) 
             tickLine={false}
             axisLine={false}
             tickFormatter={(value: string) => truncateLabel(value, maxChars)}
-            tick={{ fill: isDark ? "#C9D0CC" : "#4B4B45", fontSize: isNarrow ? 11 : 12 }}
+            tick={{ fill: isDark ? "#C3CEE2" : "#465570", fontSize: isNarrow ? 11 : 12 }}
           />
           <Tooltip
             wrapperStyle={{ maxWidth: "calc(100% - 16px)", zIndex: 20 }}
-            cursor={{ fill: isDark ? "#1F2422" : "#EFEFED" }}
+            cursor={{ fill: isDark ? "#1D2C48" : "#EFF3F9" }}
             formatter={(value) => [`${Number(value).toFixed(1)}%`, "Mastery"]}
             labelFormatter={(label) => String(label)}
             contentStyle={{
-              backgroundColor: isDark ? "#161918" : "#FFFFFF",
+              backgroundColor: isDark ? "#142039" : "#FFFFFF",
               borderRadius: "8px",
-              border: `1px solid ${isDark ? "#272D2B" : "#DFDFDA"}`,
-              color: isDark ? "#F3F5F4" : "#181816",
+              border: `1px solid ${isDark ? "#2A3A57" : "#DFE5F0"}`,
+              color: isDark ? "#F5F8FF" : "#101C36",
               fontSize: "12px"
             }}
           />
           <Bar
             dataKey="mastery"
             name="Mastery (%)"
-            fill={isDark ? "#78D5DF" : "#0F6E7A"}
+            fill={isDark ? "#8EAFFF" : "#3158EB"}
             radius={[0, 6, 6, 0]}
             barSize={isNarrow ? 16 : 20}
             isAnimationActive={false}

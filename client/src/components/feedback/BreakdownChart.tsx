@@ -24,22 +24,22 @@ export const BreakdownChart = ({ data }: { data: Record<string, number> }) => {
             axisLine={false}
             interval={0}
             tickFormatter={(v: string) => (v.length > 12 ? `${v.slice(0, 11)}…` : v)}
-            tick={{ fill: isDark ? "#9AA39F" : "#4B4B45", fontSize: 11 }}
+            tick={{ fill: isDark ? "#A1B1CE" : "#465570", fontSize: 11 }}
           />
           <YAxis
             width={32}
             tickLine={false}
             axisLine={false}
             domain={[0, yMax]}
-            tick={{ fill: isDark ? "#9AA39F" : "#4B4B45", fontSize: 11 }}
+            tick={{ fill: isDark ? "#A1B1CE" : "#465570", fontSize: 11 }}
           />
           <Tooltip
             wrapperStyle={{ maxWidth: "calc(100% - 16px)", zIndex: 20 }}
-            cursor={{ fill: isDark ? "#1F2422" : "#EFEFED" }}
+            cursor={{ fill: isDark ? "#1D2C48" : "#EFF3F9" }}
             contentStyle={{
-              backgroundColor: isDark ? "#161918" : "#FFFFFF",
-              borderColor: isDark ? "#272D2B" : "#DFDFDA",
-              color: isDark ? "#F3F5F4" : "#181816",
+              backgroundColor: isDark ? "#142039" : "#FFFFFF",
+              borderColor: isDark ? "#2A3A57" : "#DFE5F0",
+              color: isDark ? "#F5F8FF" : "#101C36",
               borderRadius: "8px",
               fontSize: "12px"
             }}
@@ -47,7 +47,7 @@ export const BreakdownChart = ({ data }: { data: Record<string, number> }) => {
           <Bar
             dataKey="value"
             radius={[6, 6, 0, 0]}
-            fill={isDark ? "#78D5DF" : "#0F6E7A"}
+            fill={isDark ? "#8EAFFF" : "#3158EB"}
             maxBarSize={44}
             isAnimationActive={false}
           />

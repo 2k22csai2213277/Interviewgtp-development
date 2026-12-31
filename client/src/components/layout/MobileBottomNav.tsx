@@ -22,8 +22,10 @@ export const MobileBottomNav = ({ onOpenMore }: MobileBottomNavProps) => (
           to={item.to}
           className={({ isActive }) =>
             cn(
-              "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600",
-              isActive ? "text-accent-text" : "text-subtle hover:text-ink"
+              "relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600",
+              isActive
+                ? "text-accent-text before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-full before:bg-blue-600 dark:before:bg-blue-300"
+                : "text-subtle hover:text-ink"
             )
           }
         >

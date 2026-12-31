@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
+  ArrowRight,
   CalendarCheck,
   FileText,
   Flame,
@@ -23,6 +24,7 @@ import { Modal } from "../components/ui/Modal";
 import { QueryErrorBanner } from "../components/ui/QueryErrorBanner";
 import { Skeleton } from "../components/ui/Skeleton";
 import { ScoreBadge, SessionStatusBadge } from "../components/ui/StatusBadge";
+import { VoiceMark } from "../components/ui/VoiceMark";
 import { SkillHeatmap } from "../components/analytics/SkillHeatmap";
 import { useAuth } from "../hooks/useAuth";
 import { useStartPractice } from "../hooks/useStartPractice";
@@ -200,44 +202,45 @@ export default function Dashboard() {
         }
       />
 
-      {/* Row 1: Next action FIRST, above metrics */}
-      <div className={latestActive ? "grid gap-4 lg:grid-cols-[1.1fr_0.9fr]" : "grid gap-4"}>
-        {latestActive ? (
-          <Card className="border-blue-200 bg-accent-soft/40 dark:border-blue-900/70">
-            <CardContent className="flex h-full flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <SessionStatusBadge status={latestActive.status} />
-                  {activeSessions.length > 1 ? (
-                    <span className="text-xs text-muted">{activeSessions.length} unfinished sessions</span>
-                  ) : null}
-                </div>
-                <h2 className="font-display text-lg font-bold text-ink">
-                  Continue {getSessionTopicLabel(latestActive)}
-                </h2>
-                <p className="text-sm text-muted">
-                  <span className="capitalize">{latestActive.mode}</span> · Started{" "}
-                  {formatDate(latestActive.started_at)}
-                </p>
+      {/* Active session continuation banner when present */}
+      {latestActive ? (
+        <Card className="border-blue-200 bg-blue-50/70 dark:border-blue-900/70 dark:bg-blue-950/50">
+          <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <SessionStatusBadge status={latestActive.status} />
+                {activeSessions.length > 1 ? (
+                  <span className="text-xs text-muted">{activeSessions.length} unfinished sessions</span>
+                ) : null}
               </div>
-              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                <Button type="button" variant="outline" onClick={() => setDiscardTarget(latestActive)}>
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  Discard
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={() => navigate(resumeSessionRoute(latestActive))}
-                >
-                  <Play className="h-4 w-4" aria-hidden="true" />
-                  Resume session
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
+              <h2 className="font-display text-lg font-bold text-ink">
+                Continue {getSessionTopicLabel(latestActive)}
+              </h2>
+              <p className="text-sm text-muted">
+                <span className="capitalize">{latestActive.mode}</span> · Started{" "}
+                {formatDate(latestActive.started_at)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+              <Button type="button" variant="outline" onClick={() => setDiscardTarget(latestActive)}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Discard
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => navigate(resumeSessionRoute(latestActive))}
+              >
+                <Play className="h-4 w-4" aria-hidden="true" />
+                Resume session
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
+      {/* Row 1: Two-column next action FIRST, above metrics */}
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <CardHeader className="py-3.5">
             <h2 className="text-base font-semibold text-ink">Start focused practice</h2>
@@ -375,9 +378,43 @@ export default function Dashboard() {
             )}
           </CardContent>
         </Card>
+
+        {/* Signature Summit Mock Room Banner Card */}
+        <section className="summit-mock-banner flex min-w-0 items-center justify-between gap-4 p-5 shadow-card">
+          <img
+            src="/summit.webp"
+            alt=""
+            className="summit-mock-banner-bg"
+            loading="lazy"
+            aria-hidden="true"
+          />
+          <div className="summit-mock-banner-scrim" aria-hidden="true" />
+          <div className="relative z-10 min-w-0 space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
+              Zara · AI Interviewer
+            </span>
+            <h2 className="font-display text-lg font-semibold text-ink">Mock Room</h2>
+            <p className="max-w-xs text-xs leading-5 text-muted">
+              Run a timed 4-stage interview loop with realistic pushback and a hiring scorecard.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="bg-white/90 dark:bg-slate-900/90"
+              onClick={() => navigate("/mock")}
+            >
+              Set up an interview
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+          <div className="relative z-10 hidden shrink-0 sm:block">
+            <VoiceMark size={72} state="idle" showWaves={false} />
+          </div>
+        </section>
       </div>
 
-      {/* Row 2: Key metrics with clear labels & denominators */}
+      {/* Row 2: Key metrics with tinted icon squares */}
       {summaryQuery.isError ? (
         <QueryErrorBanner
           title="Unable to load summary metrics"
@@ -389,13 +426,12 @@ export default function Dashboard() {
           {metrics.map((metric) => {
             const Icon = metric.icon;
             return (
-              <div
-                key={metric.label}
-                className="min-w-0 rounded-xl border border-border-default bg-surface p-4"
-              >
+              <div key={metric.label} className="summit-card min-w-0 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-medium text-muted">{metric.label}</p>
-                  <Icon className="h-4 w-4 shrink-0 text-subtle" aria-hidden="true" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
                 </div>
                 {summaryQuery.isLoading ? (
                   <Skeleton className="mt-3 h-7 w-20" />

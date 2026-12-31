@@ -41,21 +41,21 @@ const defineInterviewGptThemes = (monacoInstance: typeof monaco) => {
     base: "vs",
     inherit: true,
     rules: [
-      { token: "comment", foreground: "62625B", fontStyle: "italic" },
-      { token: "keyword", foreground: "0C5A64", fontStyle: "bold" },
-      { token: "string", foreground: "166534" },
-      { token: "number", foreground: "92400E" },
-      { token: "type", foreground: "0F6E7A" }
+      { token: "comment", foreground: "5F6D85", fontStyle: "italic" },
+      { token: "keyword", foreground: "2244CE", fontStyle: "bold" },
+      { token: "string", foreground: "107453" },
+      { token: "number", foreground: "A45808" },
+      { token: "type", foreground: "3158EB" }
     ],
     colors: {
       "editor.background": "#FFFFFF",
-      "editor.foreground": "#181816",
-      "editor.lineHighlightBackground": "#EFEFED",
-      "editor.selectionBackground": "#D1EEF1",
-      "editorLineNumber.foreground": "#62625B",
-      "editorLineNumber.activeForeground": "#0F6E7A",
-      "editorGutter.background": "#F7F7F5",
-      "editorCursor.foreground": "#0F6E7A"
+      "editor.foreground": "#101C36",
+      "editor.lineHighlightBackground": "#EFF3F9",
+      "editor.selectionBackground": "#DCE5FE",
+      "editorLineNumber.foreground": "#5F6D85",
+      "editorLineNumber.activeForeground": "#3158EB",
+      "editorGutter.background": "#F6F8FC",
+      "editorCursor.foreground": "#3158EB"
     }
   });
 
@@ -63,21 +63,21 @@ const defineInterviewGptThemes = (monacoInstance: typeof monaco) => {
     base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "comment", foreground: "9AA39F", fontStyle: "italic" },
-      { token: "keyword", foreground: "78D5DF", fontStyle: "bold" },
-      { token: "string", foreground: "86EFAC" },
-      { token: "number", foreground: "FCD34D" },
-      { token: "type", foreground: "78D5DF" }
+      { token: "comment", foreground: "A1B1CE", fontStyle: "italic" },
+      { token: "keyword", foreground: "ABC2FF", fontStyle: "bold" },
+      { token: "string", foreground: "6DE2B3" },
+      { token: "number", foreground: "FFCC84" },
+      { token: "type", foreground: "B396F5" }
     ],
     colors: {
-      "editor.background": "#161918",
-      "editor.foreground": "#F3F5F4",
-      "editor.lineHighlightBackground": "#1F2422",
-      "editor.selectionBackground": "#1A545E",
-      "editorLineNumber.foreground": "#9AA39F",
-      "editorLineNumber.activeForeground": "#78D5DF",
-      "editorGutter.background": "#0F1110",
-      "editorCursor.foreground": "#78D5DF"
+      "editor.background": "#142039",
+      "editor.foreground": "#F5F8FF",
+      "editor.lineHighlightBackground": "#1D2C48",
+      "editor.selectionBackground": "#1C3265",
+      "editorLineNumber.foreground": "#A1B1CE",
+      "editorLineNumber.activeForeground": "#ABC2FF",
+      "editorGutter.background": "#0B1428",
+      "editorCursor.foreground": "#ABC2FF"
     }
   });
 };

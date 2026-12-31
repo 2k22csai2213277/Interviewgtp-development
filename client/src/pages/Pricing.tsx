@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PageContainer, PageHeader } from "../components/layout/PageContainer";
 import { PageWrapper } from "../components/layout/PageWrapper";
+import { PublicFooter } from "../components/layout/PublicFooter";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent } from "../components/ui/Card";
@@ -47,6 +48,7 @@ export default function Pricing() {
     {
       name: "Free",
       price: "₹0",
+      subtitle: "Daily practice & core rubric grading",
       items: [
         "5 AI evaluations/day",
         "1 mock interview/month",
@@ -65,6 +67,7 @@ export default function Pricing() {
     {
       name: "Pro",
       price: "₹499/mo",
+      subtitle: "Built for active interview loops",
       items: [
         "200 AI evaluations/day",
         "50 mock interviews/month",
@@ -83,6 +86,7 @@ export default function Pricing() {
     {
       name: "Annual",
       price: "₹4,990/yr",
+      subtitle: "Save ₹998 annually",
       items: ["2 months free", "All Pro features & limits", "Full AI scorecard & feedback"],
       actionLabel: isPro ? "Included in your plan" : "Choose Annual",
       variant: "outline" as const,
@@ -95,26 +99,33 @@ export default function Pricing() {
   ];
 
   return (
-    <PageWrapper className="bg-canvas">
-      <PageContainer className="max-w-6xl space-y-6">
+    <PageWrapper className="bg-canvas text-ink">
+      <PageContainer className="max-w-6xl space-y-8 py-10 sm:py-12">
         <PageHeader title="Pricing" description="Free daily practice, Pro for high-volume interview loops." />
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid items-stretch gap-6 md:grid-cols-3">
           {plans.map((plan) => (
             <Card
               key={plan.name}
-              className={plan.featured ? "border-blue-600 ring-1 ring-blue-600/20" : undefined}
+              className={
+                plan.featured
+                  ? "border-blue-600 bg-blue-50/60 shadow-elevated ring-1 ring-blue-600/20 dark:border-blue-400 dark:bg-blue-950/40"
+                  : "summit-card-hover"
+              }
             >
-              <CardContent className="flex h-full flex-col">
+              <CardContent className="flex h-full flex-col p-6 sm:p-7">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-ink">{plan.name}</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">{plan.name}</h2>
                   {plan.badge ? (
                     <Badge tone={plan.badge === "Most popular" ? "indigo" : "gray"}>{plan.badge}</Badge>
                   ) : null}
                 </div>
-                <p className="mt-3 font-display text-3xl font-bold text-ink">{plan.price}</p>
-                <ul className="mt-5 flex-1 space-y-2.5 text-sm text-muted">
+                <p className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-ink">
+                  {plan.price}
+                </p>
+                <p className="mt-1.5 text-sm font-medium text-muted">{plan.subtitle}</p>
+                <ul className="mt-6 flex-1 space-y-3 text-sm text-muted">
                   {plan.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
+                    <li key={item} className="flex items-start gap-2.5">
                       <Check
                         className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                         aria-hidden="true"
@@ -127,20 +138,20 @@ export default function Pricing() {
                   type="button"
                   variant={plan.variant}
                   disabled={plan.disabled}
-                  className="mt-6 min-h-[44px] w-full"
+                  className="mt-7 min-h-[44px] w-full"
                   loading={loadingTier === plan.name}
                   onClick={plan.onClick}
                 >
                   {plan.actionLabel}
                 </Button>
                 {plan.helperText ? (
-                  <p className="mt-2 text-center text-xs text-muted">{plan.helperText}</p>
+                  <p className="mt-2.5 text-center text-xs text-muted">{plan.helperText}</p>
                 ) : null}
               </CardContent>
             </Card>
           ))}
         </div>
-        <p className="text-center text-xs text-muted">
+        <p className="text-center text-xs text-subtle">
           Prices are displayed in INR (₹). Applicable taxes, if any, are calculated at Stripe checkout.
           {isPro ? (
             <>
@@ -148,7 +159,7 @@ export default function Pricing() {
               Need to cancel or update your payment method?{" "}
               <button
                 type="button"
-                className="font-medium text-blue-600 underline hover:text-blue-700 dark:text-blue-400"
+                className="font-medium text-accent-text underline hover:opacity-85"
                 onClick={() => void navigate("/settings")}
               >
                 Open Settings
@@ -158,6 +169,7 @@ export default function Pricing() {
           ) : null}
         </p>
       </PageContainer>
+      {!isAuthenticated ? <PublicFooter /> : null}
     </PageWrapper>
   );
 }

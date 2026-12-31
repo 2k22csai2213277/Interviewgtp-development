@@ -7,14 +7,14 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const tones = {
   indigo:
-    "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800",
+    "bg-blue-50 text-[#244AD4] border-blue-200 dark:bg-[#1C3265] dark:text-[#ABC2FF] dark:border-[#344F8C]",
   emerald:
-    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
+    "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-[#0B2D24] dark:text-emerald-300 dark:border-[#1B5744]",
   amber:
-    "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
-  red: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800",
+    "bg-amber-50 text-[#A45808] border-amber-200 dark:bg-[#3A280D] dark:text-[#FFCC84] dark:border-[#6B4817]",
+  red: "bg-red-50 text-[#C43443] border-red-200 dark:bg-[#3C1B21] dark:text-[#FF989B] dark:border-[#6E2D36]",
   gray: "bg-surface-muted text-muted border-border-default",
-  cyan: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800"
+  cyan: "bg-[#F0F7FF] text-[#244AD4] border-[#C8D9FA] dark:bg-[#17284E] dark:text-[#ABC2FF] dark:border-[#2F477A]"
 };
 
 export const Badge = ({ className, tone = "gray", ...props }: BadgeProps) => (

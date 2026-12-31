@@ -4,6 +4,7 @@ import { PageWrapper } from "../layout/PageWrapper";
 import { Button } from "../ui/Button";
 import { Card, CardContent } from "../ui/Card";
 import { Input } from "../ui/Input";
+import { VoiceMark } from "../ui/VoiceMark";
 import type { Resume } from "../../services/resumes";
 import type { MockStrictness } from "../../types";
 
@@ -245,26 +246,34 @@ export const MockLobby = (props: MockLobbyProps) => (
         </Card>
 
         {/* Explanation second on mobile, left column on desktop */}
-        <div className="order-2 space-y-6 lg:order-1">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
-              <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-              Interviewer: Zara · 4-Stage Interview Loop
+        <div className="order-2 space-y-5 lg:order-1">
+          <div className="summit-mock-banner p-6 shadow-card">
+            <img src="/summit.webp" alt="" className="summit-mock-banner-bg" aria-hidden="true" />
+            <div className="summit-mock-banner-scrim" aria-hidden="true" />
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-text">
+                  <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                  Interviewer: Zara · 4-Stage Interview Loop
+                </div>
+                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  Mock Room
+                </h1>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  Timed interview with structured follow-ups and a Hire / Lean Hire / No Hire scorecard.
+                </p>
+              </div>
+              <div className="hidden shrink-0 sm:block">
+                <VoiceMark size={88} state="idle" showWaves={false} />
+              </div>
             </div>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Mock Room
-            </h1>
-            <p className="mt-3 text-base leading-7 text-muted">
-              Practice a timed interview with structured follow-up questions and a clear Hire / Lean Hire / No
-              Hire scorecard at the end.
-            </p>
           </div>
 
           <section className="space-y-3">
             <h2 className="text-sm font-semibold text-ink">How the 4 stages work</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {STAGES.map(([title, desc]) => (
-                <div key={title} className="rounded-xl border border-border-default bg-surface p-3.5">
+                <div key={title} className="summit-card p-3.5">
                   <div className="text-sm font-semibold text-ink">{title}</div>
                   <div className="mt-1 text-xs leading-5 text-muted">{desc}</div>
                 </div>

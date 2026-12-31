@@ -53,9 +53,9 @@ export const AccountMenu = () => {
         aria-controls={menuId}
         aria-label="Open account menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex min-h-[40px] items-center gap-2 rounded-lg border border-border-default bg-surface px-2 py-1 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+        className="flex min-h-[40px] items-center gap-2 rounded-full border border-border-default bg-surface py-1 pl-1 pr-2.5 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
       >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-600 text-xs font-semibold text-white">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
           {initials(profile?.full_name ?? profile?.email)}
         </span>
         <span className="hidden max-w-[140px] truncate sm:inline">{displayName}</span>
@@ -67,7 +67,7 @@ export const AccountMenu = () => {
           id={menuId}
           role="menu"
           aria-label="Account options"
-          className="absolute right-0 mt-2 w-64 rounded-xl border border-border-default bg-surface p-1.5 shadow-lg focus:outline-none z-50"
+          className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-border-default bg-surface p-1.5 shadow-elevated focus:outline-none"
         >
           <div className="border-b border-border-default px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -82,7 +82,7 @@ export const AccountMenu = () => {
               to="/pricing"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <CreditCard className="h-4 w-4 text-subtle" aria-hidden="true" />
               Pricing &amp; billing
@@ -91,7 +91,7 @@ export const AccountMenu = () => {
               to="/settings"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <Settings className="h-4 w-4 text-subtle" aria-hidden="true" />
               Settings
@@ -107,7 +107,7 @@ export const AccountMenu = () => {
                 setOpen(false);
                 logoutMutation.mutate();
               }}
-              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-400 dark:hover:bg-red-950/40"
+              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-danger transition-colors hover:bg-red-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:hover:bg-[#3C1B21]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out

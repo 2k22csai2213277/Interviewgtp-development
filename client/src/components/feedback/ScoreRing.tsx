@@ -15,7 +15,7 @@ export const ScoreRing = ({ score, size = 120 }: { score: number | null | undefi
           cx="60"
           cy="60"
           r={radius}
-          stroke={resolvedTheme === "dark" ? "#272D2B" : "#DFDFDA"}
+          stroke={resolvedTheme === "dark" ? "#2A3A57" : "#DFE5F0"}
           strokeWidth="10"
           fill="none"
         />
@@ -26,15 +26,15 @@ export const ScoreRing = ({ score, size = 120 }: { score: number | null | undefi
           stroke={
             value >= 80
               ? resolvedTheme === "dark"
-                ? "#22C55E"
-                : "#15803D"
+                ? "#6DE2B3"
+                : "#107453"
               : value >= 60
                 ? resolvedTheme === "dark"
-                  ? "#F59E0B"
-                  : "#D97706"
+                  ? "#FFCC84"
+                  : "#A45808"
                 : resolvedTheme === "dark"
-                  ? "#F87171"
-                  : "#DC2626"
+                  ? "#FF989B"
+                  : "#C43443"
           }
           strokeWidth="10"
           strokeLinecap="round"

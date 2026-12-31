@@ -12,6 +12,10 @@ import { api } from "./services/api";
 import type { Profile } from "./types";
 
 const Landing = lazy(() => import("./pages/Landing"));
+const Features = lazy(() => import("./pages/Features"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Faq = lazy(() => import("./pages/Faq"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
@@ -32,8 +36,8 @@ const Refund = lazy(() => import("./pages/Refund"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
-  <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-slate-50 dark:bg-slate-950">
-    <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-slate-700 dark:border-t-white" />
+  <div className="flex min-h-[calc(100vh-78px)] items-center justify-center bg-canvas">
+    <div className="h-7 w-7 animate-spin rounded-full border-2 border-border-default border-t-blue-600 dark:border-t-blue-300" />
   </div>
 );
 
@@ -41,8 +45,8 @@ const ProtectedRoute = ({ children, ready }: { children: ReactNode; ready: boole
   const session = useAuthStore((state) => state.session);
   if (!ready) {
     return (
-      <div className="flex min-h-[calc(100vh-64px)] items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-300 border-t-slate-900 dark:border-slate-700 dark:border-t-white" />
+      <div className="flex min-h-[calc(100vh-78px)] items-center justify-center bg-canvas">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-border-default border-t-blue-600 dark:border-t-blue-300" />
       </div>
     );
   }
@@ -56,7 +60,19 @@ const AppShell = ({ children, ready }: { children: ReactNode; ready: boolean }) 
   </ProtectedRoute>
 );
 
-const PUBLIC_PATHS = new Set(["/", "/auth/callback", "/login", "/signup", "/terms", "/privacy", "/refund"]);
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/features",
+  "/about",
+  "/contact",
+  "/faq",
+  "/auth/callback",
+  "/login",
+  "/signup",
+  "/terms",
+  "/privacy",
+  "/refund"
+]);
 
 export default function App() {
   const location = useLocation();
@@ -187,6 +203,10 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes location={location}>
           <Route path="/" element={<Landing />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<Faq />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />

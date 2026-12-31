@@ -37,10 +37,10 @@ export const SkillHeatmap = ({
               type="button"
               onClick={() => onTopicClick?.(skill.topic)}
               aria-label={`Practice ${label} (${mastery.toFixed(0)}% mastery)`}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted text-left"
+              className="summit-progress-track h-2.5 w-full text-left"
             >
               <div
-                className={`h-full rounded-full transition-all ${
+                className={`summit-progress-bar h-full ${
                   mastery >= 80 ? "bg-emerald-500" : mastery >= 60 ? "bg-blue-600" : "bg-amber-500"
                 }`}
                 style={{ width: `${Math.max(4, mastery)}%` }}
