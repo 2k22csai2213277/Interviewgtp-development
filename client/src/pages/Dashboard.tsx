@@ -380,41 +380,26 @@ export default function Dashboard() {
         </Card>
 
         {/* Signature Summit Mock Room Banner Card */}
-        <section className="summit-mock-banner flex min-w-0 items-center justify-between gap-4 p-5 shadow-card">
-          <img
-            src="/summit.webp"
-            alt=""
-            className="summit-mock-banner-bg"
-            loading="lazy"
-            aria-hidden="true"
-          />
-          <div className="summit-mock-banner-scrim" aria-hidden="true" />
-          <div className="relative z-10 min-w-0 space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent-text">
-              Zara · AI Interviewer
-            </span>
-            <h2 className="font-display text-lg font-semibold text-ink">Mock Room</h2>
-            <p className="max-w-xs text-xs leading-5 text-muted">
-              Run a timed 4-stage interview loop with realistic pushback and a hiring scorecard.
-            </p>
-            <Button
+        <section className="summit-mock-banner flex min-h-[195px] min-w-0 items-center p-6">
+          <div className="relative z-10 max-w-[210px] space-y-2">
+            <h2 className="font-display text-[25px] font-bold tracking-[-0.05em] text-ink">Mock Room</h2>
+            <p className="text-[14px] leading-5 text-muted">Rehearse a timed interview with Zara.</p>
+            <button
               type="button"
-              variant="outline"
-              size="sm"
-              className="bg-white/90 dark:bg-slate-900/90"
               onClick={() => navigate("/mock")}
+              className="mt-2 inline-flex items-center gap-2 pt-2 text-[14px] font-semibold text-accent-text hover:underline"
             >
               Set up an interview
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <div className="relative z-10 hidden shrink-0 sm:block">
-            <VoiceMark size={72} state="idle" showWaves={false} />
+          <div className="pointer-events-none absolute right-[6%] top-[14%] z-10 hidden sm:block">
+            <VoiceMark size={112} state="idle" />
           </div>
         </section>
       </div>
 
-      {/* Row 2: Key metrics with tinted icon squares */}
+      {/* Row 2: Key metrics with pastel tinted icon squares (exact Summit colors) */}
       {summaryQuery.isError ? (
         <QueryErrorBanner
           title="Unable to load summary metrics"
@@ -426,17 +411,19 @@ export default function Dashboard() {
           {metrics.map((metric) => {
             const Icon = metric.icon;
             return (
-              <div key={metric.label} className="summit-card min-w-0 p-4">
+              <div key={metric.label} className="summit-card summit-metric-card min-w-0 p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-medium text-muted">{metric.label}</p>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
+                  <p className="text-[13.5px] font-medium text-muted">{metric.label}</p>
+                  <span className="summit-metric-icon">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
                 {summaryQuery.isLoading ? (
                   <Skeleton className="mt-3 h-7 w-20" />
                 ) : (
-                  <p className="mt-2 font-display text-2xl font-bold text-ink">{metric.value}</p>
+                  <p className="mt-2 font-display text-2xl font-bold tabular-nums tracking-[-0.04em] text-ink">
+                    {metric.value}
+                  </p>
                 )}
                 <p className="mt-0.5 text-xs text-subtle">{metric.caption}</p>
               </div>

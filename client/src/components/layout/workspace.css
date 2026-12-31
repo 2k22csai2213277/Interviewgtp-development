@@ -27,44 +27,78 @@
 
 .summit-mock-banner {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   border-radius: 17px;
   border: 1px solid var(--border-default);
-  background-color: var(--bg-surface);
+  background: var(--bg-surface) url("/summit.webp") center 75% / cover no-repeat;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.summit-mock-banner-bg {
+.summit-mock-banner:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.summit-mock-banner::before {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right bottom;
-  opacity: 0.72;
+  z-index: 0;
+  background: linear-gradient(110deg, #fbfcff 8%, #fbfcffcf 44%, transparent 93%);
   pointer-events: none;
 }
 
-.dark .summit-mock-banner-bg {
-  opacity: 0.22;
+.dark .summit-mock-banner::before {
+  background: linear-gradient(110deg, #142039 10%, #14203975, transparent);
 }
 
-.summit-mock-banner-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 255, 255, 0.72) 56%,
-    rgba(238, 243, 255, 0.24) 100%
-  );
-  pointer-events: none;
+.summit-zara-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--border-default);
+  background-color: #fcfaf9;
+  background-size: 100% 100%, cover;
+  background-position: 50% 100%, center bottom;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(160deg, #fcfaf9f5 5%, #fcfaf9de 64%, transparent 85%), url("/summit.webp");
 }
 
-.dark .summit-mock-banner-scrim {
-  background: linear-gradient(
-    90deg,
-    rgba(20, 32, 57, 0.96) 0%,
-    rgba(20, 32, 57, 0.82) 60%,
-    rgba(20, 32, 57, 0.45) 100%
-  );
+.dark .summit-zara-intro {
+  background-color: #0b1428;
+  background-image: linear-gradient(160deg, #0b1428fa 8%, #0b1428ef 64%, #0b142850 95%), url("/summit.webp");
+}
+
+.summit-metric-icon {
+  display: flex;
+  height: 34px;
+  width: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.summit-metric-card:nth-child(2) .summit-metric-icon {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.summit-metric-card:nth-child(3) .summit-metric-icon {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+
+.summit-metric-card:nth-child(4) .summit-metric-icon {
+  color: #7950cb;
+  background: #9465ef14;
+}
+
+.dark .summit-metric-card:nth-child(4) .summit-metric-icon {
+  color: #c5aeff;
 }

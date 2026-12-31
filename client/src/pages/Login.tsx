@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Chrome, Mail, ShieldCheck } from "lucide-react";
+import { AudioLines, Chrome, Mail } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import toast from "react-hot-toast";
-import { BrandLogo } from "../components/ui/BrandLogo";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { PageWrapper } from "../components/layout/PageWrapper";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
@@ -64,69 +64,38 @@ export default function Login() {
   };
 
   return (
-    <PageWrapper className="min-h-[calc(100vh-78px)] bg-canvas text-ink">
-      <div className="mx-auto grid min-h-[calc(100vh-78px)] max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
-        {/* Atmospheric Summit Panel — below form on mobile, left on desktop */}
-        <section className="summit-mountain-panel order-2 flex flex-col justify-between p-7 sm:p-9 lg:order-1 lg:min-h-[540px]">
-          <img src="/summit.webp" alt="" className="summit-panel-bg" aria-hidden="true" />
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/90 via-white/75 to-blue-50/80 dark:from-slate-950/90 dark:via-slate-900/80 dark:to-slate-950/95"
-            aria-hidden="true"
-          />
-
-          <div className="relative z-10 flex flex-col items-start gap-5">
-            <BrandLogo size={32} />
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/95 px-3 py-1 text-xs font-semibold text-accent-text dark:border-blue-800/70 dark:bg-slate-900/90">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Supabase Authenticated Session
-            </div>
-            <h1 className="font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-ink sm:text-[34px]">
-              Pick up your loop <span className="summit-section-italic block">where you left off.</span>
-            </h1>
-            <p className="max-w-md text-sm leading-6 text-muted">
-              Your answered sessions, topic mastery scores, spaced-repetition schedule, and hiring scorecards
-              sync securely across devices.
+    <PageWrapper className="bg-surface text-ink">
+      <div className="mx-auto grid min-h-[calc(100dvh-79px)] max-w-[1680px] gap-8 p-5 sm:p-6 lg:grid-cols-2 lg:gap-[5vw]">
+        {/* Left: Full-bleed atmospheric mountain story panel (exact reference) */}
+        <section className="summit-mountain-panel order-2 hidden flex-col justify-center px-[10%] pb-48 pt-16 lg:order-1 lg:flex">
+          <div className="space-y-6">
+            <p className="inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.11em] text-accent-text">
+              <AudioLines className="h-4 w-4" aria-hidden="true" />
+              InterviewGPT
             </p>
-          </div>
-
-          <div className="relative z-10 mt-8 space-y-2.5 text-sm">
-            {[
-              ["1. Resume & Role Context", "PDF / Track"],
-              ["2. Adaptive Probing Phases", "Intro → Pushback"],
-              ["3. Hiring Committee Verdict", "Hire / Lean / No"]
-            ].map(([label, meta], idx) => (
-              <div
-                key={label}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border-default bg-white/95 px-4 py-3 shadow-xs backdrop-blur-sm dark:bg-slate-900/90"
-              >
-                <span className="font-medium text-ink">{label}</span>
-                <span
-                  className={
-                    idx === 2
-                      ? "font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-                      : "font-mono text-xs text-subtle"
-                  }
-                >
-                  {meta}
-                </span>
-              </div>
-            ))}
+            <h1 className="max-w-[9em] font-display text-[clamp(44px,4.65vw,76px)] font-semibold leading-[1.05] tracking-[-0.055em] text-ink">
+              Pick up where you <span className="summit-section-italic">left off.</span>
+            </h1>
+            <p className="max-w-[25em] text-[17px] leading-[1.64] text-muted">
+              Revisit feedback from your last round, practice a new topic or start a conversation with Zara.
+            </p>
+            <div className="pt-2">
+              <ThemeToggle compact />
+            </div>
           </div>
         </section>
 
-        {/* Form card — first on mobile, right on desktop */}
-        <section className="summit-card order-1 p-6 shadow-elevated sm:p-9 lg:order-2">
+        {/* Right: Borderless minimal form column (exact reference) */}
+        <section className="order-1 mx-auto w-full max-w-[424px] self-center py-8 lg:order-2 lg:mr-[5vw]">
           <div className="mb-6">
-            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+            <h2 className="font-display text-[28px] font-bold tracking-[-0.03em] text-ink">
               Sign in to InterviewGPT
             </h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Access your practice workspace, mock room, and analytics.
-            </p>
+            <p className="mt-1.5 text-[15px] text-muted">Welcome back. Sign in to continue practicing.</p>
           </div>
 
           <Button
-            className="min-h-[44px] w-full"
+            className="min-h-[46px] w-full text-[15px]"
             variant="outline"
             type="button"
             onClick={googleLogin}
@@ -148,6 +117,7 @@ export default function Login() {
               type="email"
               autoComplete="email"
               placeholder="you@example.com"
+              className="h-[46px]"
               {...form.register("email")}
               error={form.formState.errors.email?.message}
             />
@@ -156,6 +126,7 @@ export default function Login() {
               type="password"
               autoComplete="current-password"
               placeholder="••••••••"
+              className="h-[46px]"
               {...form.register("password")}
               error={form.formState.errors.password?.message}
             />
@@ -169,7 +140,11 @@ export default function Login() {
                 {resetPending ? "Sending reset link..." : "Forgot password?"}
               </button>
             </div>
-            <Button type="submit" className="min-h-[44px] w-full" loading={loginMutation.isPending}>
+            <Button
+              type="submit"
+              className="min-h-[46px] w-full text-[15px]"
+              loading={loginMutation.isPending}
+            >
               <Mail className="h-4 w-4" aria-hidden="true" />
               Log in
             </Button>

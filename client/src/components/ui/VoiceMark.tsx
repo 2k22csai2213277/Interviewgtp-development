@@ -1,5 +1,6 @@
-import { useId, useMemo } from "react";
+import { useId } from "react";
 import { cn } from "../../lib/utils";
+import { VOICE_MARK_PATHS } from "./voiceMarkPaths";
 import "./voiceMark.css";
 
 export type VoiceMarkState = "idle" | "listening" | "speaking";
@@ -11,141 +12,80 @@ interface VoiceMarkProps {
   className?: string;
 }
 
-const ORB_PALETTE = ["#75CDFF", "#1F66FF", "#4740ED", "#AA6CFF", "#A5CEFF"];
-const LEFT_WAVE_HEIGHTS = [10, 18, 28, 20, 36, 48, 30, 56, 40, 24];
-const RIGHT_WAVE_HEIGHTS = [24, 40, 56, 30, 48, 36, 20, 28, 18, 10];
+const SOUND_BAR_HEIGHTS = [
+  3.0, 4.8, 3.7, 4.1, 7.5, 6.0, 16.2, 15.1, 12.3, 12.1, 13.1, 35.9, 18.7, 16.0, 10.4, 4.1, 28.5, 30.7, 7.7,
+  25.1, 12.2, 16.3, 46.5, 20.1, 31.3, 14.2, 20.7, 31.0, 13.8, 29.1, 15.2, 5.9, 20.8, 11.5, 48.0, 18.0, 22.1,
+  25.1, 3.5, 45.4, 15.2, 12.1, 4.0, 3.2, 25.4, 36.2, 19.6, 25.6, 18.7, 28.3, 37.8, 29.4, 22.2, 6.4, 19.9,
+  22.1, 10.2, 36.7, 13.1, 13.7, 28.5, 5.1, 52.6, 4.6, 15.0, 22.2, 12.6, 32.6, 14.2, 11.2, 9.0, 7.0, 18.3,
+  17.8, 15.2, 7.5, 6.4, 9.6, 5.7, 4.7, 3.0
+];
 
-/** Signature Summit AI voice orb featuring 58 layered organic elliptical contours. */
-export const VoiceMark = ({ size = 150, state = "idle", showWaves = true, className }: VoiceMarkProps) => {
-  const gradId = useId();
-  const coreId = useId();
+/** Signature Summit sculpted AI voice orb (exact 58 mathematical contour paths). */
+export const VoiceMark = ({ size = 150, state = "idle", showWaves = false, className }: VoiceMarkProps) => {
+  const uid = useId().replace(/:/g, "");
+  const inkId = `${uid}ink`;
+  const lightId = `${uid}light`;
+  const curvesId = `${uid}curves`;
 
-  const contours = useMemo(() => {
-    const groupA: Array<{
-      rx: number;
-      ry: number;
-      rot: number;
-      stroke: string;
-      opacity: number;
-      sw: number;
-    }> = [];
-    const groupB: Array<{
-      rx: number;
-      ry: number;
-      rot: number;
-      stroke: string;
-      opacity: number;
-      sw: number;
-    }> = [];
+  const orb = (
+    <svg
+      viewBox="0 0 180 180"
+      aria-hidden="true"
+      className={cn("voice-mark", !showWaves && className)}
+      data-state={state}
+      style={{ width: size, height: size }}
+    >
+      <defs>
+        <linearGradient id={inkId} x1="0" y1=".1" x2="1" y2=".8">
+          <stop stopColor="#75cdff" />
+          <stop offset=".35" stopColor="#1f66ff" />
+          <stop offset=".62" stopColor="#4740ed" />
+          <stop offset="1" stopColor="#aa6cff" />
+        </linearGradient>
+        <radialGradient id={lightId} cx=".38" cy=".36" r=".65">
+          <stop stopColor="#fff" stopOpacity=".94" />
+          <stop offset=".46" stopColor="#a5ceff" stopOpacity=".57" />
+          <stop offset=".79" stopColor="#5067ff" stopOpacity=".56" />
+          <stop offset="1" stopColor="#936aff" stopOpacity=".03" />
+        </radialGradient>
+        <g id={curvesId} stroke={`url(#${inkId})`} strokeWidth=".78" strokeOpacity=".57" fill="none">
+          {VOICE_MARK_PATHS.map((p, idx) => (
+            <path key={idx} d={p.d} />
+          ))}
+        </g>
+      </defs>
+      <circle cx="90" cy="90" r="76" fill={`url(#${lightId})`} />
+      <g className="contour-a">
+        <use href={`#${curvesId}`} />
+      </g>
+      <g className="contour-b">
+        <use href={`#${curvesId}`} />
+      </g>
+    </svg>
+  );
 
-    // 58 thin curved elliptical SVG paths forming the organic luminous sphere
-    for (let i = 0; i < 58; i += 1) {
-      const t = i / 57;
-      const angle = i * 11.4 + Math.sin(i * 0.45) * 14;
-      const rx = 56 + Math.sin(i * 0.72) * 18 + (i % 5) * 1.8;
-      const ry = 28 + Math.cos(i * 0.58) * 18 + ((i + 2) % 4) * 2.1;
-      const stroke = ORB_PALETTE[i % ORB_PALETTE.length];
-      const opacity = 0.14 + Math.sin(t * Math.PI) * 0.24;
-      const sw = i % 7 === 0 ? 1.05 : 0.72;
-      const entry = { rx, ry, rot: angle, stroke, opacity, sw };
-      if (i % 2 === 0) groupA.push(entry);
-      else groupB.push(entry);
-    }
+  if (!showWaves) return orb;
 
-    return { groupA, groupB };
-  }, []);
-
-  const waveScale = size / 150;
-  const wrapWidth = showWaves ? Math.round(size * 2.18) : size;
-
+  const scale = size / 150;
   return (
     <div
-      className={cn("voice-mark", className)}
+      className={cn("soundscape", className)}
       data-state={state}
-      style={{ width: wrapWidth, height: size, maxWidth: "100%" }}
+      style={{ minHeight: Math.max(96, Math.round(size * 1.03)) }}
       aria-hidden="true"
     >
-      {showWaves ? (
-        <div className="voice-mark-waves">
-          <div className="voice-wave-group">
-            {LEFT_WAVE_HEIGHTS.map((h, i) => (
-              <span
-                key={`l-${i}`}
-                className="voice-wave-bar"
-                style={{
-                  height: `${Math.max(6, Math.round(h * waveScale))}px`,
-                  animationDelay: `${(i * 0.13).toFixed(2)}s`
-                }}
-              />
-            ))}
-          </div>
-          <div className="voice-wave-group">
-            {RIGHT_WAVE_HEIGHTS.map((h, i) => (
-              <span
-                key={`r-${i}`}
-                className="voice-wave-bar"
-                style={{
-                  height: `${Math.max(6, Math.round(h * waveScale))}px`,
-                  animationDelay: `${((9 - i) * 0.13 + 0.2).toFixed(2)}s`
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="voice-mark-orb" style={{ width: size, height: size }}>
-        <svg viewBox="0 0 200 200" className="voice-orb-svg" fill="none">
-          <defs>
-            <radialGradient id={coreId} cx="46%" cy="42%" r="52%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.92" />
-              <stop offset="52%" stopColor="#A5CEFF" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#4740ED" stopOpacity="0.06" />
-            </radialGradient>
-            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#75CDFF" />
-              <stop offset="48%" stopColor="#1F66FF" />
-              <stop offset="100%" stopColor="#AA6CFF" />
-            </linearGradient>
-          </defs>
-
-          <circle cx="100" cy="100" r="82" fill={`url(#${coreId})`} />
-
-          <g className="voice-orb-ring-a">
-            {contours.groupA.map((c, idx) => (
-              <ellipse
-                key={`a-${idx}`}
-                cx="100"
-                cy="100"
-                rx={c.rx}
-                ry={c.ry}
-                transform={`rotate(${c.rot.toFixed(1)} 100 100)`}
-                stroke={idx % 6 === 0 ? `url(#${gradId})` : c.stroke}
-                strokeOpacity={c.opacity.toFixed(2)}
-                strokeWidth={c.sw}
-              />
-            ))}
-          </g>
-
-          <g className="voice-orb-ring-b">
-            {contours.groupB.map((c, idx) => (
-              <ellipse
-                key={`b-${idx}`}
-                cx="100"
-                cy="100"
-                rx={c.rx}
-                ry={c.ry}
-                transform={`rotate(${c.rot.toFixed(1)} 100 100)`}
-                stroke={idx % 5 === 0 ? `url(#${gradId})` : c.stroke}
-                strokeOpacity={c.opacity.toFixed(2)}
-                strokeWidth={c.sw}
-              />
-            ))}
-          </g>
-
-          <circle cx="100" cy="100" r="30" fill="#FFFFFF" fillOpacity="0.58" />
-        </svg>
+      <div className="sound-bars">
+        {SOUND_BAR_HEIGHTS.map((h, idx) => (
+          <i
+            key={idx}
+            style={{
+              height: `${Math.max(2.5, h * scale).toFixed(1)}px`,
+              animationDelay: `${((idx % 9) * 0.14).toFixed(2)}s`
+            }}
+          />
+        ))}
       </div>
+      {orb}
     </div>
   );
 };

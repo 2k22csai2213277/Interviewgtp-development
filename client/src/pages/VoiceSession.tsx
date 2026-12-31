@@ -212,6 +212,11 @@ export default function VoiceSession() {
         <PageHeader
           title="Voice Practice"
           description="Pick a question, speak or type your answer, then stop to review and refine the transcript."
+          actions={
+            <div className="hidden shrink-0 sm:block">
+              <VoiceMark size={64} state={speech.listening ? "listening" : "idle"} />
+            </div>
+          }
         />
 
         {questionsQuery.isError ? (
@@ -304,13 +309,6 @@ export default function VoiceSession() {
 
         <Card>
           <CardContent className="space-y-4">
-            <div className="flex flex-col items-center justify-center rounded-xl border border-border-default bg-blue-50/60 py-4 dark:bg-blue-950/40">
-              <VoiceMark size={92} state={speech.listening ? "listening" : "idle"} />
-              <p className="mt-2 text-xs font-semibold text-accent-text">
-                {speech.listening ? "Listening to your answer…" : "Ready when you are"}
-              </p>
-            </div>
-
             <div
               className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-sm font-medium ${statusMeta.box}`}
               role="status"

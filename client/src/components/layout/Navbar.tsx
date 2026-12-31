@@ -43,7 +43,7 @@ export const Navbar = () => {
               <a
                 key={link.to}
                 href={link.to}
-                className="rounded-[10px] px-3.5 py-2 text-[15px] font-medium text-muted transition-colors duration-150 hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="rounded-[10px] px-4 py-2.5 text-[15px] font-medium tracking-[-0.014em] text-muted transition-colors duration-150 hover:bg-accent-soft hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 {link.label}
               </a>
@@ -52,7 +52,7 @@ export const Navbar = () => {
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `rounded-[10px] px-3.5 py-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  `rounded-[10px] px-4 py-2.5 text-[15px] font-medium tracking-[-0.014em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                     isActive
                       ? "bg-accent-soft text-accent-text"
                       : "text-muted hover:bg-accent-soft hover:text-accent-text"
@@ -66,9 +66,6 @@ export const Navbar = () => {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden xl:block">
-            <ThemeToggle compact />
-          </div>
           <Link
             to="/login"
             className="hidden min-h-[40px] items-center rounded-[10px] px-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent-text sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
@@ -80,8 +77,7 @@ export const Navbar = () => {
             className={buttonStyles({
               variant: "primary",
               size: "md",
-              className:
-                "hidden h-10 rounded-[12px] px-4 text-[14.5px] min-[430px]:inline-flex sm:h-[42px] sm:px-5"
+              className: "hidden h-[43px] rounded-[12px] px-5 text-[14.5px] min-[430px]:inline-flex"
             })}
           >
             Get started

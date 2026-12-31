@@ -247,26 +247,20 @@ export const MockLobby = (props: MockLobbyProps) => (
 
         {/* Explanation second on mobile, left column on desktop */}
         <div className="order-2 space-y-5 lg:order-1">
-          <div className="summit-mock-banner p-6 shadow-card">
-            <img src="/summit.webp" alt="" className="summit-mock-banner-bg" aria-hidden="true" />
-            <div className="summit-mock-banner-scrim" aria-hidden="true" />
-            <div className="relative z-10 flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-text">
-                  <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-                  Interviewer: Zara · 4-Stage Interview Loop
-                </div>
-                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                  Mock Room
-                </h1>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  Timed interview with structured follow-ups and a Hire / Lean Hire / No Hire scorecard.
-                </p>
-              </div>
-              <div className="hidden shrink-0 sm:block">
-                <VoiceMark size={88} state="idle" showWaves={false} />
-              </div>
+          <div className="summit-zara-intro px-6 pb-16 pt-6">
+            <div className="mb-4">
+              <VoiceMark size={90} state="idle" />
             </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#3158eb27] bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-text">
+              <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+              Interviewer: Zara · 4-Stage Interview Loop
+            </div>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Mock Room
+            </h1>
+            <p className="mt-2 max-w-[23em] text-sm leading-6 text-muted">
+              Choose how Zara asks follow-up questions. Get a scorecard when your timed session ends.
+            </p>
           </div>
 
           <section className="space-y-3">

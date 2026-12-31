@@ -1,140 +1,112 @@
 .voice-mark {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  pointer-events: none;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 4px 13px #4568f424);
 }
 
-.voice-mark-waves {
+.contour-a,
+.contour-b {
+  transform-origin: 90px 90px;
+}
+
+.contour-a {
+  transform: rotate(39deg);
+}
+
+.contour-b {
+  transform: rotate(157deg) scale(0.96);
+  opacity: 0.78;
+}
+
+.soundscape {
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  position: relative;
+  margin: 0 auto 10px;
+  width: 100%;
+  min-height: 155px;
+}
+
+.soundscape .voice-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.sound-bars {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0;
-  z-index: 0;
-}
-
-.voice-wave-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.voice-wave-bar {
-  width: 2.5px;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #75cdff 0%, #3158eb 55%, #aa6cff 100%);
-  opacity: 0.42;
-  transform-origin: center;
-  animation: voiceWaveIdle 2.8s ease-in-out infinite;
-}
-
-.voice-mark[data-state="listening"] .voice-wave-bar {
-  opacity: 0.78;
-  animation-duration: 1.05s;
-}
-
-.voice-mark[data-state="speaking"] .voice-wave-bar {
-  opacity: 0.92;
-  animation-duration: 0.78s;
-}
-
-.voice-mark-orb {
-  position: relative;
-  z-index: 1;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle at 42% 38%,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(238, 243, 255, 0.78) 38%,
-    rgba(165, 206, 255, 0.34) 70%,
-    rgba(153, 116, 239, 0.22) 100%
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 19%,
+    #000 22%,
+    transparent 37%,
+    transparent 63%,
+    #000 78%,
+    #000 81%,
+    transparent
   );
-  box-shadow: 0 12px 32px rgba(49, 88, 235, 0.16), inset 0 0 24px rgba(117, 205, 255, 0.28);
-  animation: voiceOrbBreathe 5.4s ease-in-out infinite;
-}
-
-.dark .voice-mark-orb {
-  background: radial-gradient(
-    circle at 42% 38%,
-    rgba(245, 248, 255, 0.28) 0%,
-    rgba(49, 88, 235, 0.22) 45%,
-    rgba(71, 64, 237, 0.18) 76%,
-    rgba(170, 108, 255, 0.12) 100%
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 19%,
+    #000 22%,
+    transparent 37%,
+    transparent 63%,
+    #000 78%,
+    #000 81%,
+    transparent
   );
-  box-shadow: 0 12px 36px rgba(49, 88, 235, 0.26), inset 0 0 20px rgba(117, 205, 255, 0.22);
 }
 
-.voice-mark[data-state="listening"] .voice-mark-orb {
-  animation-duration: 2.8s;
-}
-
-.voice-mark[data-state="speaking"] .voice-mark-orb {
-  animation-duration: 1.9s;
-}
-
-.voice-orb-svg {
-  width: 100%;
-  height: 100%;
+.sound-bars i {
   display: block;
+  background: #94b6ff;
+  width: 2.5px;
+  border-radius: 6px;
 }
 
-.voice-orb-ring-a {
-  transform-origin: 100px 100px;
-  animation: voiceContourSpinA 26s linear infinite;
+.sound-bars i:nth-child(n + 41) {
+  background: #aca6ff;
 }
 
-.voice-orb-ring-b {
-  transform-origin: 100px 100px;
-  animation: voiceContourSpinB 34s linear infinite reverse;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-mark {
+    animation: summit-breathe 5s ease-in-out infinite alternate;
+  }
 
-@keyframes voiceOrbBreathe {
-  0%,
-  100% {
-    transform: scale(0.985);
+  .voice-mark[data-state="speaking"] {
+    animation-duration: 2.4s;
   }
-  50% {
-    transform: scale(1.03);
-  }
-}
 
-@keyframes voiceContourSpinA {
-  from {
-    transform: rotate(0deg);
+  .voice-mark[data-state="listening"] {
+    animation-duration: 3.4s;
   }
-  to {
-    transform: rotate(360deg);
-  }
-}
 
-@keyframes voiceContourSpinB {
-  from {
-    transform: rotate(0deg);
+  .soundscape[data-state="speaking"] .sound-bars i,
+  .soundscape[data-state="listening"] .sound-bars i {
+    animation: summit-bar-pulse 1.6s ease-in-out infinite alternate;
   }
-  to {
-    transform: rotate(360deg);
-  }
-}
 
-@keyframes voiceWaveIdle {
-  0%,
-  100% {
-    transform: scaleY(0.55);
+  @keyframes summit-breathe {
+    0% {
+      transform: scale(0.97) rotate(-5deg);
+    }
+    to {
+      transform: scale(1.025) rotate(8deg);
+    }
   }
-  50% {
-    transform: scaleY(1.12);
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .voice-wave-bar,
-  .voice-mark-orb,
-  .voice-orb-ring-a,
-  .voice-orb-ring-b {
-    animation: none !important;
+  @keyframes summit-bar-pulse {
+    0% {
+      transform: scaleY(0.72);
+    }
+    100% {
+      transform: scaleY(1.12);
+    }
   }
 }
