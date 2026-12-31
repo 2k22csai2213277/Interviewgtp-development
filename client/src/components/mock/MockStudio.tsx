@@ -61,7 +61,7 @@ export const MockStudio = (props: MockStudioProps) => {
         backgroundImage: "radial-gradient(ellipse at 20% 0%, rgba(49, 88, 235, 0.1), transparent 60%)"
       }}
     >
-      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col px-4 py-4 lg:px-8">
+      <div className="mx-auto flex min-h-screen max-w-[1440px] flex-col px-4 py-4 lg:h-dvh lg:min-h-0 lg:px-8">
         <DesktopRecommendedBanner feature="Mock Room" />
 
         <MockStudioHeader
@@ -85,9 +85,9 @@ export const MockStudio = (props: MockStudioProps) => {
           onEndClick={() => (props.remainingSeconds <= 0 ? props.onEndSession() : setConfirmEndOpen(true))}
         />
 
-        <div className="grid flex-1 gap-4 lg:grid-cols-[1fr_300px]">
-          <div className="flex flex-col overflow-hidden rounded-[18px] border border-border-default bg-surface shadow-elevated">
-            <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1fr_300px]">
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-[18px] border border-border-default bg-surface shadow-elevated">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
               {props.messages.map((message, index) => (
                 <div
                   key={index}

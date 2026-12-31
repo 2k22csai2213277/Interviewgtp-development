@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Bot, Building2, Home, Mic, Trophy } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Building2, History, Home, Mic, Target, Trophy } from "lucide-react";
 
 export const APP_NAV_ITEMS = [
   { to: "/dashboard", label: "Overview", shortLabel: "Overview", icon: Home, group: "top" },
@@ -12,6 +12,8 @@ export const APP_NAV_ITEMS = [
     icon: Building2,
     group: "practice"
   },
+  { to: "/history", label: "Interview History", shortLabel: "History", icon: History, group: "progress" },
+  { to: "/skills", label: "Skill Assessment", shortLabel: "Skills", icon: Target, group: "progress" },
   { to: "/analytics", label: "Analytics", shortLabel: "Analytics", icon: BarChart3, group: "progress" },
   { to: "/leaderboard", label: "Leaderboard", shortLabel: "Ranks", icon: Trophy, group: "progress" }
 ] as const;

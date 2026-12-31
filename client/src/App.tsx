@@ -24,6 +24,8 @@ const QuestionBank = lazy(() => import("./pages/QuestionBank"));
 const Session = lazy(() => import("./pages/Session"));
 const SessionResults = lazy(() => import("./pages/SessionResults"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+const InterviewHistory = lazy(() => import("./pages/InterviewHistory"));
+const SkillAssessment = lazy(() => import("./pages/SkillAssessment"));
 const MockInterview = lazy(() => import("./pages/MockInterview"));
 const VoiceSession = lazy(() => import("./pages/VoiceSession"));
 const CompanyPacks = lazy(() => import("./pages/CompanyPacks"));
@@ -254,6 +256,22 @@ export default function App() {
             element={
               <AppShell ready={authReady}>
                 <SessionResults />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <AppShell ready={authReady}>
+                <InterviewHistory />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/skills"
+            element={
+              <AppShell ready={authReady}>
+                <SkillAssessment />
               </AppShell>
             }
           />

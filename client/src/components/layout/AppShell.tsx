@@ -101,7 +101,11 @@ export const AppShellLayout = ({ children }: { children: ReactNode }) => {
           Skip to content
         </a>
 
-        <div ref={sidebarWrapRef} data-shell-nav="sidebar" className="flex shrink-0">
+        <div
+          ref={sidebarWrapRef}
+          data-shell-nav="sidebar"
+          className={overlayActive ? "hidden" : "flex shrink-0"}
+        >
           <Sidebar
             collapsed={collapsed}
             onToggleCollapse={toggleCollapse}
@@ -114,7 +118,11 @@ export const AppShellLayout = ({ children }: { children: ReactNode }) => {
           <header
             ref={headerRef}
             data-shell-nav="header"
-            className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-default bg-white/95 px-4 backdrop-blur-[16px] dark:bg-slate-950/95 sm:px-6"
+            className={
+              overlayActive
+                ? "hidden"
+                : "sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-default bg-white/95 px-4 backdrop-blur-[16px] dark:bg-slate-950/95 sm:px-6"
+            }
           >
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -152,12 +160,15 @@ export const AppShellLayout = ({ children }: { children: ReactNode }) => {
             </div>
           </header>
 
-          <main id="main-content" className="summit-enter min-w-0 flex-1 pb-20 lg:pb-0">
+          <main
+            id="main-content"
+            className={overlayActive ? "min-w-0 flex-1" : "min-w-0 flex-1 pb-20 lg:pb-0"}
+          >
             {children}
           </main>
         </div>
 
-        <div ref={bottomNavWrapRef} data-shell-nav="bottom">
+        <div ref={bottomNavWrapRef} data-shell-nav="bottom" className={overlayActive ? "hidden" : undefined}>
           <MobileBottomNav onOpenMore={() => setMobileOpen(true)} />
         </div>
       </div>
