@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu, X } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
 import { buttonStyles } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { AccountMenu } from "./AccountMenu";
 import { PUBLIC_NAV_LINKS } from "./navigation";
+import { useAuth } from "../../hooks/useAuth";
 
 export const Navbar = () => {
   const location = useLocation();
+  const { isAuthenticated, logoutMutation } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -66,23 +69,42 @@ export const Navbar = () => {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <Link
-            to="/login"
-            className="hidden min-h-[40px] items-center rounded-[10px] px-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent-text sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            Log in
-          </Link>
-          <Link
-            to="/signup"
-            className={buttonStyles({
-              variant: "primary",
-              size: "md",
-              className: "hidden h-[43px] rounded-[12px] px-5 text-[14.5px] min-[430px]:inline-flex"
-            })}
-          >
-            Get started
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/dashboard"
+                className={buttonStyles({
+                  variant: "primary",
+                  size: "md",
+                  className: "hidden h-[43px] rounded-[12px] px-4 text-[14.5px] sm:inline-flex"
+                })}
+              >
+                Go to dashboard
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <AccountMenu />
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="hidden min-h-[40px] items-center rounded-[10px] px-3.5 text-[15px] font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent-text sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className={buttonStyles({
+                  variant: "primary",
+                  size: "md",
+                  className: "hidden h-[43px] rounded-[12px] px-5 text-[14.5px] min-[430px]:inline-flex"
+                })}
+              >
+                Get started
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </>
+          )}
           <button
             type="button"
             aria-label="Toggle navigation"
@@ -126,23 +148,53 @@ export const Navbar = () => {
               <span className="text-sm font-medium text-muted">Theme</span>
               <ThemeToggle />
             </div>
-            <Link
-              to="/login"
-              className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-accent-soft hover:text-accent-text"
-            >
-              Log in
-            </Link>
-            <Link
-              to="/signup"
-              className={buttonStyles({
-                variant: "primary",
-                size: "md",
-                className: "mt-2 min-h-[44px] w-full rounded-[12px] min-[430px]:hidden"
-              })}
-            >
-              Get started
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className={buttonStyles({
+                    variant: "primary",
+                    size: "md",
+                    className: "mt-2 min-h-[44px] w-full rounded-[12px]"
+                  })}
+                >
+                  Go to dashboard
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  disabled={logoutMutation.isPending}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    logoutMutation.mutate();
+                  }}
+                  className="mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-[10px] px-3 text-left text-[15px] font-medium text-danger transition-colors hover:bg-red-50 disabled:opacity-50 dark:hover:bg-[#3C1B21]"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[15px] font-medium text-ink hover:bg-accent-soft hover:text-accent-text"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className={buttonStyles({
+                    variant: "primary",
+                    size: "md",
+                    className: "mt-2 min-h-[44px] w-full rounded-[12px] min-[430px]:hidden"
+                  })}
+                >
+                  Get started
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       ) : null}

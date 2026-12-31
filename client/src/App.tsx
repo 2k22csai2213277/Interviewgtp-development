@@ -1,12 +1,13 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import toast from "react-hot-toast";
 import { Navbar } from "./components/layout/Navbar";
 import { AppShellLayout } from "./components/layout/AppShell";
 import { ConsentBanner } from "./components/layout/ConsentBanner";
 import { useAuthStore } from "./store/authStore";
 import { useThemeStore } from "./store/themeStore";
+import { clearLastActive, getLastActiveAt, isSessionTimedOut, recordLastActive } from "./lib/sessionTimeout";
 import { AUTH_STORAGE_KEY, supabase } from "./lib/supabase";
 import { api } from "./services/api";
 import type { Profile } from "./types";
@@ -56,6 +57,21 @@ const ProtectedRoute = ({ children, ready }: { children: ReactNode; ready: boole
   return <>{children}</>;
 };
 
+const hasAuthCallbackParams = (search: string): boolean => {
+  const hash = typeof window !== "undefined" ? window.location.hash : "";
+  if (/access_token|type=recovery|error/.test(hash)) return true;
+  return new URLSearchParams(search).has("code");
+};
+
+const RedirectIfAuthenticated = ({ children, ready }: { children: ReactNode; ready: boolean }) => {
+  const location = useLocation();
+  const session = useAuthStore((state) => state.session);
+  if (ready && session?.access_token && !hasAuthCallbackParams(location.search)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <>{children}</>;
+};
+
 const AppShell = ({ children, ready }: { children: ReactNode; ready: boolean }) => (
   <ProtectedRoute ready={ready}>
     <AppShellLayout>{children}</AppShellLayout>
@@ -86,6 +102,20 @@ export default function App() {
   const syncSystemTheme = useThemeStore((state) => state.syncSystemTheme);
   const [authReady, setAuthReady] = useState(false);
   const lastProfileTokenRef = useRef<string | null>(null);
+  const timeoutHandledRef = useRef(false);
+
+  const expireTimedOutSession = useCallback(async () => {
+    if (timeoutHandledRef.current) return;
+    timeoutHandledRef.current = true;
+    lastProfileTokenRef.current = null;
+    clearLastActive();
+    logout();
+    queryClient.clear();
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    toast.error("Your session timed out due to inactivity. Please sign in again.", {
+      id: "session-timeout"
+    });
+  }, [logout, queryClient]);
 
   useEffect(() => {
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
@@ -161,11 +191,22 @@ export default function App() {
 
         if (!active) return;
         if (currentSession?.access_token) {
-          setSession(currentSession);
-          loadProfile(currentSession.access_token);
+          if (isSessionTimedOut()) {
+            await expireTimedOutSession();
+          } else {
+            timeoutHandledRef.current = false;
+            if (getLastActiveAt() === null) {
+              recordLastActive(Date.now(), true);
+            }
+            setSession(currentSession);
+            loadProfile(currentSession.access_token);
+          }
         } else if (hadStoredToken) {
+          clearLastActive();
           logout();
           toast.error("Your session expired. Please sign in again.", { id: "session-expired" });
+        } else {
+          clearLastActive();
         }
       } finally {
         if (active) setAuthReady(true);
@@ -177,6 +218,7 @@ export default function App() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         lastProfileTokenRef.current = null;
+        clearLastActive();
         logout();
         return;
       }
@@ -184,6 +226,14 @@ export default function App() {
         (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") &&
         session?.access_token
       ) {
+        if ((event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") && isSessionTimedOut()) {
+          void expireTimedOutSession();
+          return;
+        }
+        if (event === "SIGNED_IN") {
+          timeoutHandledRef.current = false;
+          recordLastActive(Date.now(), true);
+        }
         setSession(session);
         loadProfile(session.access_token);
       }
@@ -193,9 +243,51 @@ export default function App() {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [logout, queryClient, setProfile, setSession]);
+  }, [expireTimedOutSession, logout, queryClient, setProfile, setSession]);
 
   const isAuthenticated = useAuthStore((state) => Boolean(state.session?.access_token));
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
+    timeoutHandledRef.current = false;
+    const checkTimeout = () => {
+      if (isSessionTimedOut()) {
+        void expireTimedOutSession();
+        return true;
+      }
+      return false;
+    };
+
+    const handleActivity = () => {
+      if (checkTimeout()) return;
+      recordLastActive();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        checkTimeout();
+      }
+    };
+
+    const activityEvents: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "scroll", "touchstart"];
+    for (const eventName of activityEvents) {
+      window.addEventListener(eventName, handleActivity, { passive: true });
+    }
+    window.addEventListener("focus", checkTimeout);
+    document.addEventListener("visibilitychange", handleVisibility);
+    const intervalId = window.setInterval(checkTimeout, 60_000);
+
+    return () => {
+      for (const eventName of activityEvents) {
+        window.removeEventListener(eventName, handleActivity);
+      }
+      window.removeEventListener("focus", checkTimeout);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.clearInterval(intervalId);
+    };
+  }, [expireTimedOutSession, isAuthenticated]);
+
   const showPublicNavbar =
     PUBLIC_PATHS.has(location.pathname) || (location.pathname === "/pricing" && !isAuthenticated);
 
@@ -210,8 +302,22 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+          <Route
+            path="/login"
+            element={
+              <RedirectIfAuthenticated ready={authReady}>
+                <Login />
+              </RedirectIfAuthenticated>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <RedirectIfAuthenticated ready={authReady}>
+                <Signup />
+              </RedirectIfAuthenticated>
+            }
+          />
           <Route
             path="/pricing"
             element={

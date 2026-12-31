@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { api } from "../services/api";
 import { supabase } from "../lib/supabase";
 import { clearAllAnswerDrafts, clearAllVoiceDrafts } from "../lib/answerDrafts";
+import { clearLastActive, recordLastActive } from "../lib/sessionTimeout";
 import { useAuthStore } from "../store/authStore";
 import type { Profile } from "../types";
 import type { Session } from "@supabase/supabase-js";
@@ -50,6 +51,7 @@ export const useAuth = () => {
       return;
     }
 
+    recordLastActive(Date.now(), true);
     setSession(nextSession);
     setFirstTime(firstTime);
     void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
@@ -109,6 +111,7 @@ export const useAuth = () => {
       window.speechSynthesis?.cancel();
       clearAllAnswerDrafts();
       clearAllVoiceDrafts();
+      clearLastActive();
       logout();
       queryClient.clear();
       await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);

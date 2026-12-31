@@ -9,9 +9,11 @@ import { formatDate, formatTopic } from "../lib/utils";
 import { useAuthStore } from "../store/authStore";
 
 const logoutMutate = vi.fn();
+let mockIsAuthenticated = false;
 
 vi.mock("../hooks/useAuth", () => ({
   useAuth: () => ({
+    isAuthenticated: mockIsAuthenticated,
     profile: {
       id: "u-1",
       email: "vaibhav@example.com",
@@ -26,6 +28,7 @@ describe("Phase 1: Tokens, helpers, and unified AppShell", () => {
   beforeEach(() => {
     window.localStorage.clear();
     vi.clearAllMocks();
+    mockIsAuthenticated = false;
     useAuthStore.setState({
       session: { access_token: "tok-1", user: { id: "u-1" } } as never,
       profile: {
@@ -108,5 +111,18 @@ describe("Phase 1: Tokens, helpers, and unified AppShell", () => {
     expect(within(publicNav).getByText("Pricing")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Get started" })).toBeInTheDocument();
+  });
+
+  it("shows Go to dashboard and account menu in the public top bar when signed in", () => {
+    mockIsAuthenticated = true;
+    render(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("link", { name: /Go to dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open account menu" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Get started" })).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import type { Session } from "@supabase/supabase-js";
 import { PageWrapper } from "../components/layout/PageWrapper";
 import { api } from "../services/api";
+import { clearLastActive, recordLastActive } from "../lib/sessionTimeout";
 import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/authStore";
 import type { Profile } from "../types";
@@ -66,12 +67,14 @@ export default function AuthCallback() {
           throw new Error("Google did not return a valid Supabase session");
         }
 
+        recordLastActive(Date.now(), true);
         setSession(session);
         const { data } = await api.get<{ profile: Profile }>("/api/auth/me");
         setProfile(data.profile);
         toast.success("Sign-in successful");
         void navigate("/dashboard", { replace: true });
       } catch (error) {
+        clearLastActive();
         toast.error(formatAuthCallbackError(error));
         void navigate("/login", { replace: true });
       }
