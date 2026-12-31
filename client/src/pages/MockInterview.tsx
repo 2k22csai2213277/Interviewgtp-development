@@ -72,6 +72,7 @@ export default function MockInterview() {
       phase={mock.phase}
       remainingSeconds={mock.remainingSeconds}
       muted={mock.muted}
+      isFullscreen={mock.isFullscreen}
       onToggleMute={() => {
         mock.setMuted((prev) => {
           const next = !prev;
@@ -80,6 +81,7 @@ export default function MockInterview() {
         });
       }}
       onEnterFullscreen={mock.enterFullscreen}
+      onExitFullscreen={mock.exitFullscreen}
       ending={mock.ending}
       streaming={mock.streaming}
       isOnline={mock.isOnline}

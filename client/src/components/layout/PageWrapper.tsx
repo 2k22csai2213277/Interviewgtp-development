@@ -1,5 +1,15 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-export const PageWrapper = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <main className={className}>{children}</main>
+export const PageWrapper = ({
+  children,
+  className = "",
+  style
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}) => (
+  <main className={className} style={style}>
+    {children}
+  </main>
 );
