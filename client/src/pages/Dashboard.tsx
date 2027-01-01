@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { scheduleVoiceDownload } from "../lib/zaraVoice";
 import {
   ArrowRight,
   CalendarCheck,
@@ -57,6 +58,7 @@ const getSessionTopicLabel = (session: PracticeSession): string =>
   );
 
 export default function Dashboard() {
+  useEffect(scheduleVoiceDownload, []);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { profile } = useAuth();

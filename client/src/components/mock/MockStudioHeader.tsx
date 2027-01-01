@@ -29,6 +29,7 @@ interface MockStudioHeaderProps {
   strictness: MockStrictness;
   phase: MockPhase;
   remainingSeconds: number;
+  speaking?: boolean;
   muted: boolean;
   ending: boolean;
   streaming: boolean;
@@ -67,7 +68,8 @@ export const MockStudioHeader = (props: MockStudioHeaderProps) => {
             icon: Mic
           };
   const VoiceIcon = voiceBadge.icon;
-  const orbState = props.streaming ? "speaking" : props.speechListening ? "listening" : "idle";
+  const orbState =
+    props.speaking || props.streaming ? "speaking" : props.speechListening ? "listening" : "idle";
 
   return (
     <div className="mb-4 rounded-[18px] border border-border-default bg-surface p-4 shadow-card">

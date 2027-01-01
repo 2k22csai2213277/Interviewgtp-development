@@ -57,6 +57,9 @@ export default function MockInterview() {
         onDifficultyChange={mock.setDifficulty}
         duration={mock.duration}
         onDurationChange={mock.setDuration}
+        voiceStatus={mock.voiceStatus}
+        speaking={mock.speaking}
+        onPreviewVoice={mock.previewVoice}
         onStart={mock.start}
       />
     );
@@ -71,15 +74,10 @@ export default function MockInterview() {
       strictness={mock.strictness}
       phase={mock.phase}
       remainingSeconds={mock.remainingSeconds}
+      speaking={mock.speaking}
       muted={mock.muted}
       isFullscreen={mock.isFullscreen}
-      onToggleMute={() => {
-        mock.setMuted((prev) => {
-          const next = !prev;
-          if (next) mock.stopZaraSpeech();
-          return next;
-        });
-      }}
+      onToggleMute={() => mock.setMuted(!mock.muted)}
       onEnterFullscreen={mock.enterFullscreen}
       onExitFullscreen={mock.exitFullscreen}
       ending={mock.ending}

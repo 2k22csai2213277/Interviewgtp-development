@@ -7,6 +7,11 @@
     "node": "22.x"
   },
   "scripts": {
+    "voice:prepare": "node scripts/prepare-voice.mjs",
+    "predev": "npm run voice:prepare",
+    "predev:staging": "npm run voice:prepare",
+    "prebuild": "npm run voice:prepare",
+    "prebuild:staging": "npm run voice:prepare",
     "dev": "vite --host 0.0.0.0",
     "dev:staging": "vite --mode staging --host 0.0.0.0",
     "build": "tsc -p tsconfig.json && vite build",

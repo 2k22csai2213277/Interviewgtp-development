@@ -1,3 +1,5 @@
+import type { VoiceStatus } from "../../lib/zaraVoice";
+import { VoicePreview } from "./VoicePreview";
 import { Bot, FileText, Upload } from "lucide-react";
 import { PageContainer } from "../layout/PageContainer";
 import { PageWrapper } from "../layout/PageWrapper";
@@ -49,6 +51,9 @@ interface MockLobbyProps {
   onDifficultyChange: (v: string) => void;
   duration: number;
   onDurationChange: (v: number) => void;
+  voiceStatus: VoiceStatus;
+  speaking: boolean;
+  onPreviewVoice: () => void;
   onStart: () => void;
 }
 
@@ -242,6 +247,11 @@ export const MockLobby = (props: MockLobbyProps) => (
               )}
               Start mock interview
             </Button>
+            <VoicePreview
+              voiceStatus={props.voiceStatus}
+              speaking={props.speaking}
+              onPreviewVoice={props.onPreviewVoice}
+            />
           </CardContent>
         </Card>
 

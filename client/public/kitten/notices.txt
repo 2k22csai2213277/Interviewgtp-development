@@ -1,0 +1,13 @@
+Zara uses KittenTTS Nano 0.8 INT8 and KittenTTS Web (Apache License 2.0).
+https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8
+https://github.com/KittenML/KittenTTS-web
+License: v08/Kitten-LICENSE.txt
+
+ONNX Runtime Web 1.26.0 (MIT): v08/onnx-LICENSE.txt
+pako 2.1.0 (MIT): v08/pako-LICENSE.txt
+
+The separate eSpeak NG English dictionary sources are distributed unmodified:
+v08/en_list and v08/en_rules. See v08/espeak-LICENSE.txt (GNU GPL v3).
+Copyright Jonathan Duddington, Reece H. Dunn and eSpeak NG contributors.
+
+Exact upstream URLs and checksums for these files are in v08/sources.json.

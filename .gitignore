@@ -7,3 +7,6 @@ playwright-report/
 .env.*
 !.env.example
 *.log
+
+# Verified voice assets restored by client/scripts/prepare-voice.mjs
+/client/public/kitten/v08/

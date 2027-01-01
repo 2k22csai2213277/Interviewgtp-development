@@ -73,7 +73,7 @@ services:
     headers:
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src blob: https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
+        value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://*.onrender.com https://*.ingest.sentry.io https://api.stripe.com; frame-src blob: https://checkout.stripe.com https://js.stripe.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com"
       - path: /*
         name: Strict-Transport-Security
         value: max-age=31536000; includeSubDomains; preload
@@ -89,6 +89,9 @@ services:
       - path: /*
         name: X-Frame-Options
         value: DENY
+      - path: /kitten/v08/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable

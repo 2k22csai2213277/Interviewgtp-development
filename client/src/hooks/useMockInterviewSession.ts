@@ -42,10 +42,10 @@ export const useMockInterviewSession = () => {
   const [answer, setAnswer] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [ending, setEnding] = useState(false);
-  const [muted, setMuted] = useState(false);
 
   const speech = useSpeechRecognition(setAnswer);
-  const { speakText, stopZaraSpeech } = useZaraSpeech(muted);
+  const zara = useZaraSpeech();
+  const { speakText, stopZaraSpeech, unlockVoice } = zara;
   const focus = useMockFocusEvents(sessionId, stage === "active");
 
   const syncSessionParam = useCallback(
@@ -147,6 +147,7 @@ export const useMockInterviewSession = () => {
   };
 
   const start = async () => {
+    unlockVoice();
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
     stopZaraSpeech();
@@ -220,6 +221,7 @@ export const useMockInterviewSession = () => {
       return;
     }
     stopZaraSpeech();
+    unlockVoice();
     const submittedText = answer;
     const priorTranscript = messages;
     setConnectionError(null);
@@ -280,9 +282,7 @@ export const useMockInterviewSession = () => {
     setAnswer,
     streaming,
     ending,
-    muted,
-    setMuted,
-    stopZaraSpeech,
+    ...zara.controls,
     speech,
     integrityEvents: focus.events,
     isFullscreen: focus.isFullscreen,

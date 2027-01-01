@@ -1,4 +1,5 @@
-import { useCallback, useRef } from "react";
+import { ZaraVoice, type VoiceStatus } from "../lib/zaraVoice";
+import { useCallback, useRef, useEffect, useState } from "react";
 
 const stopSpeech = () => {
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -19,13 +20,13 @@ const normalizeSpokenText = (text: string) =>
 
 const splitSpeechChunks = (text: string) => {
   const clean = normalizeSpokenText(text);
-  const sentences = clean.match(/[^.!?]+[.!?]?/g) ?? [clean];
+  const sentences = clean.split(/(?<=[.!?])\s+/);
   const chunks: string[] = [];
 
   sentences.forEach((sentence) => {
     const trimmed = sentence.trim();
     if (!trimmed) return;
-    if (trimmed.length <= 230) {
+    if (trimmed.length <= 110) {
       chunks.push(trimmed);
       return;
     }
@@ -34,7 +35,7 @@ const splitSpeechChunks = (text: string) => {
     let current = "";
     words.forEach((word) => {
       const next = current ? `${current} ${word}` : word;
-      if (next.length > 210 && current) {
+      if (next.length > 110 && current) {
         chunks.push(current);
         current = word;
       } else {
@@ -44,7 +45,7 @@ const splitSpeechChunks = (text: string) => {
     if (current) chunks.push(current);
   });
 
-  return chunks.length ? chunks : [clean];
+  return chunks;
 };
 
 const preferredVoice = () => {
@@ -63,60 +64,87 @@ const preferredVoice = () => {
   );
 };
 
-export const useZaraSpeech = (muted: boolean) => {
-  const speechRunRef = useRef(0);
+export const useZaraSpeech = () => {
+  const [muted, setMuted] = useState(false);
+  const voice = useRef<ZaraVoice | null>(null);
+  const run = useRef(0);
+  const silent = useRef(muted);
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("loading");
+  const [speaking, setSpeaking] = useState(false);
 
-  const stopZaraSpeech = useCallback(() => {
-    speechRunRef.current += 1;
-    stopSpeech();
+  useEffect(() => {
+    const engine = new ZaraVoice(setVoiceStatus);
+    voice.current = engine;
+    return () => {
+      run.current++;
+      voice.current = null;
+      engine.dispose();
+      stopSpeech();
+    };
   }, []);
+
+  const unlockVoice = useCallback(() => voice.current?.unlock(), []);
+  const stopZaraSpeech = useCallback(() => {
+    run.current++;
+    voice.current?.stop();
+    stopSpeech();
+    setSpeaking(false);
+  }, []);
+
+  useEffect(() => {
+    silent.current = muted;
+    if (muted) stopZaraSpeech();
+  }, [muted, stopZaraSpeech]);
 
   const speakText = useCallback(
     (text: string) => {
-      if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const runId = speechRunRef.current + 1;
-      speechRunRef.current = runId;
-      stopSpeech();
-
-      const speakQueue = () => {
-        if (speechRunRef.current !== runId) return;
-        const chunks = splitSpeechChunks(text);
-        const voice = preferredVoice();
-        let index = 0;
-
-        const speakNext = () => {
-          if (speechRunRef.current !== runId || index >= chunks.length) return;
-          const utterance = new SpeechSynthesisUtterance(chunks[index]);
-          utterance.rate = 0.9;
-          utterance.pitch = 1.02;
-          utterance.volume = 1;
-          utterance.voice = voice;
-          utterance.onend = () => {
-            index += 1;
-            window.setTimeout(speakNext, 160);
-          };
-          window.speechSynthesis.speak(utterance);
-        };
-
-        speakNext();
+      stopZaraSpeech();
+      const chunks = splitSpeechChunks(text);
+      if (silent.current || !voice.current || !chunks.length) return;
+      const id = run.current;
+      const done = () => {
+        if (run.current === id) setSpeaking(false);
       };
-
-      if (!window.speechSynthesis.getVoices().length) {
-        let started = false;
-        const startOnce = () => {
-          if (started) return;
-          started = true;
-          speakQueue();
-        };
-        window.speechSynthesis.onvoiceschanged = startOnce;
-        window.setTimeout(startOnce, 350);
-        return;
-      }
-
-      speakQueue();
+      setSpeaking(true);
+      voice.current.play(
+        chunks,
+        (remaining) => {
+          if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return done();
+          const next = () => {
+            if (id !== run.current) return;
+            const sentence = remaining.shift();
+            if (!sentence) return done();
+            const utterance = new SpeechSynthesisUtterance(sentence);
+            utterance.rate = 0.9;
+            utterance.pitch = 1.02;
+            utterance.voice = preferredVoice();
+            utterance.onend = () => window.setTimeout(next, 120);
+            utterance.onerror = done;
+            window.speechSynthesis.speak(utterance);
+          };
+          next();
+        },
+        done
+      );
     },
-    [muted]
+    [stopZaraSpeech]
   );
 
-  return { speakText, stopZaraSpeech };
+  return {
+    speakText,
+    stopZaraSpeech,
+    unlockVoice,
+    controls: {
+      muted,
+      setMuted,
+      stopZaraSpeech,
+      speaking,
+      voiceStatus,
+      previewVoice: () => {
+        if (speaking) return stopZaraSpeech();
+        unlockVoice();
+        speakText("Hi, I'm Zara. Could you walk me through a project you enjoyed building?");
+      }
+    }
+  };
 };
