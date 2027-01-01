@@ -5,7 +5,7 @@ const { KittenTTS, CEPhonemizer } = KittenTTSWeb;
 const config = {
   model: "nano-int8",
   defaultVoice: "luna",
-  speed: 1.5,
+  speed: 1.4,
   analytics: false,
   storageDirectory: "interviewgpt-kitten-v08",
   modelBaseURL: base.slice(0, -1),

@@ -144,10 +144,10 @@ it("defers dashboard voice downloads, skips Data Saver and reuses an in-flight p
   expect(workers).toHaveLength(0);
   vi.advanceTimersByTime(2000);
   const voice = new ZaraVoice(vi.fn());
-  expect(workers.map((w) => w.url)).toEqual(["/kitten/zara.worker.js?v=luna15&preload"]);
+  expect(workers.map((w) => w.url)).toEqual(["/kitten/zara.worker.js?v=luna14&preload"]);
   workers[0].onmessage?.();
   await vi.advanceTimersByTimeAsync(0);
   expect(workers[0].terminate).toHaveBeenCalledOnce();
-  expect(workers[1].url).toBe("/kitten/zara.worker.js?v=luna15");
+  expect(workers[1].url).toBe("/kitten/zara.worker.js?v=luna14");
   voice.dispose();
 });

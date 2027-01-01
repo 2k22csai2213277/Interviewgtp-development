@@ -5,8 +5,8 @@ type Reply =
   | { type: "error"; run?: number }
   | { type: "audio"; run: number; samples: Float32Array; sampleRate: number };
 
-export const voiceLabel = "Luna 1.5\u00d7";
-const workerUrl = "/kitten/zara.worker.js?v=luna15";
+export const voiceLabel = "Luna 1.4\u00d7";
+const workerUrl = "/kitten/zara.worker.js?v=luna14";
 const connection = () =>
   (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
 const supported = () => window.Worker && window.AudioContext && !connection()?.saveData;

@@ -118,7 +118,7 @@ export const useZaraSpeech = () => {
             const sentence = remaining.shift();
             if (!sentence) return done();
             const utterance = new SpeechSynthesisUtterance(sentence);
-            utterance.rate = 1.5;
+            utterance.rate = 1.4;
             utterance.pitch = 1.02;
             utterance.voice = preferredVoice();
             utterance.onend = () => window.setTimeout(next, 120);
