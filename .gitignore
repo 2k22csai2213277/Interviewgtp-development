@@ -10,3 +10,4 @@ playwright-report/
 
 # Verified voice assets restored by client/scripts/prepare-voice.mjs
 /client/public/kitten/v08/
+/client/public/sandbox/
