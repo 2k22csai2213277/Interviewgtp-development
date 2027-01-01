@@ -219,6 +219,7 @@ export const useMockInterviewSession = () => {
       setConnectionError("You appear to be offline. Your answer is kept below — reconnect and click Retry.");
       return;
     }
+    stopZaraSpeech();
     const submittedText = answer;
     const priorTranscript = messages;
     setConnectionError(null);

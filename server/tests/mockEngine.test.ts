@@ -118,6 +118,20 @@ describe("mock scorecard helpers", () => {
     config.geminiApiKey = "";
     config.openaiApiKey = "";
     try {
+      const first = await buildMockTurn({
+        role: "Software Engineer",
+        topicFilter: "Go",
+        difficulty: "medium",
+        phase: "core_grilling",
+        transcript: [
+          { role: "assistant", content: "Could you tell me a little about yourself?" },
+          { role: "user", content: "Hi, I'm ready." }
+        ]
+      });
+      expect(first.next_question.body).toMatch(/^Thanks.*Go/);
+      expect(first.next_question.body.match(/\?/g)).toHaveLength(1);
+      expect(first.next_question.body).not.toContain("Earlier you touched");
+
       const turn = await buildMockTurn({
         role: "Backend Engineer",
         company: "Google",

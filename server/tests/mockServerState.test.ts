@@ -12,6 +12,8 @@ const SQ_1 = "55555555-5555-4555-8555-555555555555";
 const Q_1 = "66666666-6666-4666-8666-666666666666";
 
 const state = vi.hoisted(() => ({
+  questionCount: 1,
+  categoryId: null as string | null,
   currentUserId: "11111111-1111-4111-8111-111111111111",
   insertedQuestions: [] as Array<Record<string, unknown>>,
   mockMessages: [] as Array<Record<string, unknown>>,
@@ -50,9 +52,8 @@ vi.mock("../src/services/ai/evaluator", () => ({
   }))
 }));
 
-vi.mock("../src/services/ai/mockInterviewer", () => ({
-  computeMockPhase: () => "deep_dive" as const,
-  computeRemainingSeconds: () => 1200,
+vi.mock("../src/services/ai/mockInterviewer", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/services/ai/mockInterviewer")>()),
   buildMockTurn: vi.fn(async (input: Record<string, unknown>) => {
     state.buildMockTurnCalls.push(input);
     return {
@@ -79,11 +80,16 @@ vi.mock("../src/services/supabase/client", () => {
     const exec = async () => {
       if (table === "sessions") {
         if (pendingInsert) {
+          state.sessionMetadata = pendingInsert.metadata as Record<string, unknown>;
+          state.questionCount = Number(pendingInsert.question_count);
+          state.categoryId = pendingInsert.category_id as string | null;
           return {
             data: {
               id: SESSION_A,
               user_id: state.currentUserId,
               mode: "mock",
+              category_id: state.categoryId,
+              question_count: state.questionCount,
               status: "active",
               started_at: new Date().toISOString(),
               difficulty_filter: pendingInsert.difficulty_filter ?? "hard",
@@ -94,6 +100,8 @@ vi.mock("../src/services/supabase/client", () => {
           };
         }
         if (pendingUpdate && hasEq("user_id", USER_A)) {
+          if (pendingUpdate.question_count !== undefined)
+            state.questionCount = Number(pendingUpdate.question_count);
           if (pendingUpdate.metadata) {
             state.sessionMetadata = pendingUpdate.metadata as Record<string, unknown>;
           }
@@ -102,6 +110,8 @@ vi.mock("../src/services/supabase/client", () => {
               id: SESSION_A,
               user_id: USER_A,
               mode: "mock",
+              category_id: state.categoryId,
+              question_count: state.questionCount,
               status: "active",
               difficulty_filter: "hard",
               company_filter: "Stripe",
@@ -116,6 +126,8 @@ vi.mock("../src/services/supabase/client", () => {
               id: SESSION_A,
               user_id: USER_A,
               mode: "mock",
+              category_id: state.categoryId,
+              question_count: state.questionCount,
               status: "active",
               started_at: new Date().toISOString(),
               difficulty_filter: "hard",
@@ -126,6 +138,10 @@ vi.mock("../src/services/supabase/client", () => {
           };
         }
         return { data: null, error: { code: "PGRST116" } };
+      }
+
+      if (table === "categories") {
+        return { data: { id: "domain-id" }, error: null };
       }
 
       if (table === "resumes") {
@@ -149,7 +165,10 @@ vi.mock("../src/services/supabase/client", () => {
 
       if (table === "questions") {
         if (pendingInsert) {
-          const inserted = { id: `77777777-7777-4777-8777-${String(state.insertedQuestions.length + 1).padStart(12, "0")}`, ...pendingInsert };
+          const inserted = {
+            id: `77777777-7777-4777-8777-${String(state.insertedQuestions.length + 1).padStart(12, "0")}`,
+            ...pendingInsert
+          };
           state.insertedQuestions.push(inserted);
           return { data: inserted, error: null };
         }
@@ -251,6 +270,7 @@ vi.mock("../src/services/entitlements", async (importOriginal) => {
   };
 });
 
+import { evaluateSessionQuestion } from "../src/services/ai/evaluator";
 import mockRoutes from "../src/routes/mock";
 import questionsRoutes from "../src/routes/questions";
 
@@ -265,6 +285,9 @@ const makeApp = () => {
 
 describe("Task 2.3 mock interview server-side state & isolation", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    state.questionCount = 1;
+    state.categoryId = null;
     state.currentUserId = USER_A;
     state.insertedQuestions = [];
     state.mockMessages = [];
@@ -355,7 +378,103 @@ describe("Task 2.3 mock interview server-side state & isolation", () => {
     }
   });
 
-  it("propagates chosen strictness to buildMockTurn on /start and keeps it authoritative on /respond", async () => {
+  it("waits for an ungraded introduction before asking the first Go question", async () => {
+    const server = makeApp().listen(0);
+    const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const post = (path: string, body: Record<string, unknown>) =>
+      fetch(`${baseUrl}/api/mock/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+    try {
+      const start = await post("start", {
+        role: "Software Engineer",
+        company: "Google",
+        topicFilter: "go",
+        strictness: "friendly"
+      });
+      expect(start.status).toBe(201);
+      const opening = await start.json();
+      expect(opening).toMatchObject({
+        phase: "intro",
+        firstQuestion: null,
+        sessionQuestion: null,
+        session: { question_count: 0 }
+      });
+      expect(opening.message).toMatch(/Hi.*Zara/);
+      expect(opening.message).toContain("Go");
+      expect(opening.message).toMatch(/about yourself/i);
+      expect(opening.message.match(/\?/g)).toHaveLength(1);
+      expect(state.sessionMetadata.transcript).toEqual([{ role: "assistant", content: opening.message }]);
+      expect(state.insertedQuestions).toHaveLength(0);
+      expect(state.buildMockTurnCalls).toHaveLength(0);
+
+      const intro = { mockSessionId: SESSION_A, answer: "I built a service in Go." };
+      const first = await post("respond", intro);
+      expect(first.status).toBe(200);
+      const stream = await first.text();
+      expect(stream).toContain('"phase":"core_grilling"');
+      expect(stream).toContain(`"sessionQuestionId":"${SQ_1}"`);
+      expect(stream).not.toContain('"evaluation"');
+      expect(stream).not.toContain("Fencing");
+      expect(evaluateSessionQuestion).not.toHaveBeenCalled();
+      expect(state.buildMockTurnCalls[0]).toMatchObject({
+        strictness: "friendly",
+        topicFilter: "Go",
+        phase: "core_grilling",
+        transcript: [
+          { role: "assistant", content: opening.message },
+          { role: "user", content: intro.answer }
+        ]
+      });
+      expect(state.buildMockTurnCalls[0].previousQuestion).toBeUndefined();
+      expect(state.insertedQuestions[0]).toMatchObject({ is_published: false, category_id: "domain-id" });
+      expect(state.questionCount).toBe(1);
+      expect(state.sessionMetadata.phase).toBe("core_grilling");
+      expect(state.mockMessages[2].content).toMatch(/^Discuss lock safety/);
+      expect(state.sessionMetadata.transcript).toHaveLength(3);
+
+      // A retried introduction without a question ID must never be marked as a technical answer.
+      expect((await post("respond", intro)).status).toBe(409);
+      expect(evaluateSessionQuestion).not.toHaveBeenCalled();
+      const second = await post("respond", {
+        mockSessionId: SESSION_A,
+        sessionQuestionId: SQ_1,
+        answer: "Use fencing tokens."
+      });
+      expect(second.status).toBe(200);
+      await second.text();
+      expect(evaluateSessionQuestion).toHaveBeenCalledTimes(1);
+      expect(state.mockMessages.map((m) => m.turn_index)).toEqual([1, 2, 3, 4, 5]);
+      expect(state.questionCount).toBe(2);
+    } finally {
+      server.close();
+    }
+  });
+
+  it("keeps an already active legacy intro question gradable", async () => {
+    state.sessionMetadata.phase = "intro";
+    const server = makeApp().listen(0);
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:${(server.address() as { port: number }).port}/api/mock/respond`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mockSessionId: SESSION_A, sessionQuestionId: SQ_1, answer: "Use leases." })
+        }
+      );
+      expect(res.status).toBe(200);
+      await res.text();
+      expect(evaluateSessionQuestion).toHaveBeenCalledTimes(1);
+      expect(state.mockMessages.map((m) => m.turn_index)).toEqual([2, 3]);
+    } finally {
+      server.close();
+    }
+  });
+
+  it("uses the stored strictness and owned resume after the ungraded intro", async () => {
     const server = makeApp().listen(0);
     const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
     try {
@@ -374,10 +493,10 @@ describe("Task 2.3 mock interview server-side state & isolation", () => {
       expect(startRes.status).toBe(201);
       const startJson = (await startRes.json()) as { strictness: string };
       expect(startJson.strictness).toBe("ruthless");
-      expect(state.buildMockTurnCalls[0]?.strictness).toBe("ruthless");
+      expect(state.buildMockTurnCalls).toHaveLength(0);
+      expect(state.sessionMetadata.strictness).toBe("ruthless");
 
       // Respond with a forged strictness="friendly" -> server must still pass stored "ruthless"
-      state.sessionMetadata = { ...state.sessionMetadata, strictness: "ruthless" };
       const respondRes = await fetch(`${baseUrl}/api/mock/respond`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -389,7 +508,9 @@ describe("Task 2.3 mock interview server-side state & isolation", () => {
       });
       expect(respondRes.status).toBe(200);
       await respondRes.text();
-      expect(state.buildMockTurnCalls[state.buildMockTurnCalls.length - 1]?.strictness).toBe("ruthless");
+      expect(state.buildMockTurnCalls[0]?.strictness).toBe("ruthless");
+      expect(state.buildMockTurnCalls[0]?.resumeContext).toContain("Built distributed locks in Go.");
+      expect(evaluateSessionQuestion).not.toHaveBeenCalled();
     } finally {
       server.close();
     }

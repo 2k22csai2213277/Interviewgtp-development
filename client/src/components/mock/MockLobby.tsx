@@ -15,7 +15,7 @@ const STRICTNESS_OPTIONS: Array<{ value: MockStrictness; label: string; desc: st
 ];
 
 const STAGES: Array<[string, string]> = [
-  ["1. Intro", "Opening question matched to your role or resume"],
+  ["1. Intro", "Meet Zara and introduce yourself. This part isn’t scored."],
   ["2. Core grilling", "Depth on architecture, metrics, and ownership"],
   ["3. Pushback", "Scale limits, edge cases, and trade-offs"],
   ["4. Closing", "Hindsight redesign and production readiness"]

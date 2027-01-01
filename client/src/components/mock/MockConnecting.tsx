@@ -38,7 +38,7 @@ export const MockConnecting = ({
           Entering Zara&apos;s Interview Studio
         </h1>
         <p className="mt-2.5 text-sm leading-6 text-muted">
-          Preparing your opening prompt and configuring server-side session timers.
+          Zara will say hello first. You can speak or type your introduction.
         </p>
         <div className="mt-6 rounded-[14px] border border-border-default bg-canvas p-4 text-left text-sm text-muted">
           <div className="font-semibold text-ink">

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { mockInterviewerPrompt } from "../../prompts/mockInterviewerPrompt";
 import { UNTRUSTED_INPUT_INSTRUCTION, wrapUntrustedBlock } from "../../prompts/sanitize";
 import { config } from "../../config";
+import { stripPii } from "../../lib/pii";
 import { logger } from "../../lib/logger";
 import { recordUserTokenUsage } from "../entitlements";
 import { executeOpenAiWithRetry, getOpenAI } from "./embeddings";
@@ -34,7 +35,7 @@ const STRICTNESS_GUIDANCE: Record<MockStrictness, string> = {
 
 const PHASE_GUIDANCE: Record<MockPhase, string> = {
   intro:
-    "Phase INTRO: Open with one focused, role- or resume-grounded anchor question to establish baseline ownership and depth.",
+    "The candidate has just introduced themselves. Acknowledge one detail naturally and use it to ease into the first question. If they only said hello or want to skip, simply move on. Never invent experience, repeat the welcome, or evaluate the introduction.",
   core_grilling:
     "Phase CORE_GRILLING: Drill into technical depth, architecture, data model, debugging, and personal ownership. Challenge any buzzword in the previous answer.",
   pushback:
@@ -157,11 +158,13 @@ const buildLocalMockTurn = (input: {
   const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "general";
   const phaseQuestions: Record<MockPhase, { title: string; body: string; expected: string; hint: string }> = {
     intro: {
-      title: `Walk through your strongest ${topic} project`,
-      body: `Describe a production system or project relevant to a ${input.role} role. Explain your architecture, your personal ownership, and one measurable bottleneck you solved.`,
+      title: `A practical decision in ${topic}`,
+      body: input.topicFilter
+        ? `Thanks. Let’s take a practical example. What’s a problem you could solve with ${topic}, and how would you approach it?`
+        : "Thanks. Thinking about a project you’ve worked on, what’s one decision you made that changed how it turned out?",
       expected:
-        "A strong answer establishes the system goal, clarifies personal ownership versus team work, explains the core architecture and data flow, and quantifies the impact with baseline and post-change metrics.",
-      hint: "Focus on your direct decisions, baseline metrics, and the main constraint you had to work around."
+        "A clear answer describes a specific problem and its constraints, explains a relevant decision and why it fits, and describes how to check the outcome.",
+      hint: "Choose one example, explain your reasoning, and describe how you would check the result."
     },
     core_grilling: {
       title: `Deep dive: metrics, profiling, and trade-offs in ${topic}`,
@@ -186,7 +189,7 @@ const buildLocalMockTurn = (input: {
     }
   };
 
-  const selected = phaseQuestions[input.phase];
+  const selected = phaseQuestions[input.previousAnswer ? input.phase : "intro"];
   return {
     feedback: input.previousAnswer
       ? `Local fallback notes (${input.strictness} / ${input.phase}): candidate answer captured (${input.previousAnswer.trim().length} chars). Next prompt probes ${input.phase} depth.`
@@ -265,25 +268,25 @@ export const buildMockTurn = async (input: {
         `Gaps: ${input.evaluation?.gaps ?? "not available"}`,
         `Suggestions: ${(input.evaluation?.suggestions ?? []).join("; ") || "not available"}`
       ].join("\n")
-    : "This is the first question. Start with a resume-grounded or topic-grounded interview question.";
+    : "The introduction is ungraded context. Ask the first scored question at the chosen difficulty.";
 
   const recentTranscript = input.transcript
     .slice(-8)
-    .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
+    .map((message) => `${message.role.toUpperCase()}: ${stripPii(message.content)}`)
     .join("\n");
 
   const systemInstruction = [
     "You are InterviewGPT (Zara), a senior technical interviewer.",
     STRICTNESS_GUIDANCE[strictness],
-    PHASE_GUIDANCE[phase],
+    PHASE_GUIDANCE[input.previousQuestion ? phase : "intro"],
     UNTRUSTED_INPUT_INSTRUCTION,
-    "Produce private evaluation notes for the system, then ask exactly one adaptive interview question. Return valid JSON only."
+    "Return valid JSON with private interviewer notes and exactly one spoken question."
   ].join(" ");
 
   const prompt = [
     `Role: ${input.role}`,
     `Company: ${input.company ?? "General"}`,
-    `Topic: ${input.topicFilter ?? "Resume-based interview"}`,
+    `Topic: ${input.topicFilter ?? (input.resumeContext ? "Resume-based interview" : input.role)}`,
     `Difficulty: ${input.difficulty}`,
     `Strictness mode: ${strictness}`,
     `Current interview phase: ${phase}`,
@@ -296,11 +299,16 @@ export const buildMockTurn = async (input: {
     "Hard requirements:",
     "- Stay strictly in character for the current phase and strictness mode.",
     "- Never give away solutions mid-interview or offer empty praise for vague answers.",
-    "- Challenge buzzwords (e.g. 'optimized', 'scalable', 'fast') by asking for baseline metrics, profiling, or trade-offs.",
+    "- Only next_question.body is spoken. Write it as one or two short conversational sentences, complete without the title. Keep headings, labels and assessment out of it.",
+    "- Build on what the candidate actually said. Ask one focused question at a time and save follow-ups for later turns.",
+    input.previousQuestion
+      ? "- When a claim is vague, ask for a specific example, measurement, or trade-off."
+      : "- In feedback, describe the intended focus only. Do not judge the introduction.",
+    "- For topic interviews, the question must directly test the chosen topic. Avoid generic project questions.",
     "- For resume interviews, probe a specific project, skill, gap, ownership claim, debugging story, or measurable outcome from <candidate_resume>.",
     "- Do not repeat a question already asked in the transcript.",
     "- The feedback field is private for the system and must never be phrased as spoken dialogue to the candidate.",
-    "- The feedback must be 2-3 sentences and assess the previous answer quality when a previous answer exists.",
+    "- Assess the previous answer in feedback only when a previous scored question exists.",
     "- The expected_answer must be 3-6 sentences so the evaluator can grade the candidate's next answer.",
     "- Ask only one next question."
   ].join("\n");

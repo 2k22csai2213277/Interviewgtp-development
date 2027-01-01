@@ -92,7 +92,13 @@ export default function MockInterview() {
       answer={mock.answer}
       onAnswerChange={mock.setAnswer}
       onRespond={mock.respond}
-      speech={mock.speech}
+      speech={{
+        ...mock.speech,
+        start: () => {
+          mock.stopZaraSpeech();
+          mock.speech.start();
+        }
+      }}
       integrityEvents={mock.integrityEvents}
     />
   );

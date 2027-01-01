@@ -115,6 +115,80 @@ describe("Phase 5: Mock Room", () => {
     expect(bottomWrap?.hasAttribute("inert")).toBe(true);
   });
 
+  it("speaks the welcome and stops Zara when the candidate starts speaking", async () => {
+    const cancel = vi.fn();
+    const speak = vi.fn();
+    const listen = vi.fn();
+    vi.stubGlobal("speechSynthesis", {
+      cancel,
+      speak,
+      getVoices: () => [{ lang: "en-US", name: "English" }]
+    });
+    vi.stubGlobal(
+      "SpeechSynthesisUtterance",
+      class {
+        constructor(public text: string) {}
+      }
+    );
+    vi.stubGlobal(
+      "SpeechRecognition",
+      class {
+        start = listen;
+        stop = vi.fn();
+      }
+    );
+    const welcome = "Hi, I’m Zara. Could you tell me about yourself?";
+    mockPost.mockResolvedValueOnce({
+      data: { session: { id: "mock-new" }, sessionQuestion: null, phase: "intro", message: welcome }
+    });
+    try {
+      renderInShell();
+      fireEvent.click(await screen.findByRole("button", { name: /Start mock interview/i }));
+      expect(await screen.findByText(welcome)).toBeInTheDocument();
+      expect(speak).toHaveBeenCalledWith(expect.objectContaining({ text: "Hi, I’m Zara." }));
+      expect(mockStreamPost).not.toHaveBeenCalled();
+      cancel.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: "Speak" }));
+      expect(cancel.mock.invocationCallOrder[0]).toBeLessThan(listen.mock.invocationCallOrder[0]);
+      expect(listen).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("restores the greeting and sends a question ID only after the introduction", async () => {
+    const welcome = "Hi, I’m Zara. Could you tell me about yourself?";
+    mockGet.mockResolvedValueOnce({
+      data: {
+        report: {
+          id: "mock-intro",
+          status: "active",
+          metadata: { phase: "intro", transcript: [{ role: "assistant", content: welcome }] },
+          session_questions: []
+        }
+      }
+    });
+    const question = "You mentioned a Go service. How did you handle concurrent requests?";
+    mockStreamPost.mockImplementationOnce(async (_url, _body, chunk, _signal, event) => {
+      chunk(question);
+      event("meta", { phase: "core_grilling", sessionQuestionId: "sq-1" });
+    });
+    renderInShell("/mock?session=mock-intro");
+    expect(await screen.findByText(welcome)).toBeInTheDocument();
+    expect(screen.getByText("Intro")).toHaveAttribute("aria-current", "step");
+    const submit = (text: string) => {
+      fireEvent.change(screen.getByLabelText("Your interview response"), { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: /Submit answer/i }));
+    };
+    submit("I built a Go service.");
+    expect(await screen.findByText(question)).toBeInTheDocument();
+    expect(screen.getByText("Core grilling")).toHaveAttribute("aria-current", "step");
+    expect(mockStreamPost.mock.calls[0][1].sessionQuestionId).toBeUndefined();
+    submit("I limited concurrent requests with a semaphore.");
+    await waitFor(() => expect(mockStreamPost).toHaveBeenCalledTimes(2));
+    expect(mockStreamPost.mock.calls[1][1].sessionQuestionId).toBe("sq-1");
+  });
+
   it("confirms before ending an active interview and allows typing when mic is denied or unsupported", async () => {
     const onEnd = vi.fn();
     const onRespond = vi.fn();
