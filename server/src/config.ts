@@ -69,6 +69,8 @@ const rawEnvSchema = z.object({
   openaiModel: z.string().min(1),
   openaiScorecardModel: z.string().min(1),
   openaiEmbeddingModel: z.string().min(1),
+  groqApiKey: z.string(),
+  geminiUserAccessConfirmed: z.boolean(),
   geminiApiKey: z.string(),
   geminiModel: z.string().min(1),
   geminiScorecardModel: z.string().min(1),
@@ -125,6 +127,8 @@ export const buildConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => 
     openaiModel: read(env, "OPENAI_MODEL", "gpt-4o-mini"),
     openaiScorecardModel: read(env, "OPENAI_SCORECARD_MODEL", read(env, "OPENAI_MODEL", "gpt-4o-mini")),
     openaiEmbeddingModel: read(env, "OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
+    groqApiKey: read(env, "GROQ_API_KEY"),
+    geminiUserAccessConfirmed: read(env, "GEMINI_PAID_ADULT_ACCESS_CONFIRMED") === "true",
     geminiApiKey: read(env, "GEMINI_API_KEY"),
     geminiModel: read(env, "GEMINI_MODEL", "gemini-2.5-flash"),
     geminiScorecardModel: read(env, "GEMINI_SCORECARD_MODEL", read(env, "GEMINI_MODEL", "gemini-2.5-flash")),
@@ -188,8 +192,8 @@ export const validateConfig = (
       issues.push("SUPABASE_SERVICE_ROLE_KEY");
     }
 
-    if (!candidate.geminiApiKey && !candidate.openaiApiKey) {
-      issues.push("GEMINI_API_KEY or OPENAI_API_KEY");
+    if (!candidate.groqApiKey && !candidate.geminiApiKey && !candidate.openaiApiKey) {
+      issues.push("GROQ_API_KEY or GEMINI_API_KEY or OPENAI_API_KEY");
     }
 
     if (candidate.emailEnabled && !candidate.resendApiKey) {

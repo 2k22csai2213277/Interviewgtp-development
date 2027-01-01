@@ -23,9 +23,11 @@ export default function Privacy() {
         <p>
           When you submit interview answers, run mock interviews, or upload a resume with explicit consent,
           relevant prompts, excerpts, or resume skills are transmitted over encrypted HTTPS to third-party AI
-          model providers (Google Gemini API and/or OpenAI API) strictly to generate feedback, follow-up
-          questions, and rubrics. Personal contact fields are stripped from shared bank records, and server
-          evaluation logs store SHA-256 answer hashes by default with automated 30-day retention purging.
+          model providers (Groq, Google Gemini and/or OpenAI) strictly to generate feedback, follow-up
+          questions, and rubrics. If a provider fails, another eligible provider may process the same content.
+          Candidate data is excluded from unpaid Gemini requests. Personal contact fields are stripped from
+          shared bank records, and server evaluation logs store SHA-256 answer hashes by default with
+          automated 30-day retention purging.
         </p>
         <p>
           When you use voice input in Voice Practice, Mock Room, or practice answers, speech-to-text is
@@ -52,10 +54,10 @@ export default function Privacy() {
           4. Infrastructure Sub-Processors &amp; Retention
         </h2>
         <p>
-          In addition to Google Gemini and OpenAI, InterviewGPT uses Supabase (authentication, PostgreSQL
-          database, and private resume storage), Stripe (subscription billing), Render (application hosting),
-          Resend (optional transactional email), Upstash Redis (rate limiting and caching), and Sentry
-          (optional error telemetry).
+          In addition to Groq, Google Gemini and OpenAI, InterviewGPT uses Supabase (authentication,
+          PostgreSQL database, and private resume storage), Stripe (subscription billing), Render (application
+          hosting), Resend (optional transactional email), Upstash Redis (rate limiting and caching), and
+          Sentry (optional error telemetry).
         </p>
         <p>
           Your account profile, practice history, evaluations, and uploaded resumes are retained until you

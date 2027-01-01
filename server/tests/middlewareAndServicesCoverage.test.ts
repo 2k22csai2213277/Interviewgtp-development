@@ -295,6 +295,8 @@ describe("Phase 5A: authMiddleware JWKS/cache/profile-upsert & services coverage
     await closeRedis();
 
     const { config } = await import("../src/config");
+    const prevAccess = config.geminiUserAccessConfirmed;
+    config.geminiUserAccessConfirmed = true;
     const prevGemini = config.geminiApiKey;
     const prevOpenAi = config.openaiApiKey;
     config.geminiApiKey = "test-gemini-key";
@@ -450,6 +452,7 @@ describe("Phase 5A: authMiddleware JWKS/cache/profile-upsert & services coverage
       const ensured = await ensureTopicQuestions(topicOpt!, 1, "medium", "Stripe");
       expect(ensured).toHaveLength(1);
     } finally {
+      config.geminiUserAccessConfirmed = prevAccess;
       config.geminiApiKey = prevGemini;
       config.openaiApiKey = prevOpenAi;
     }

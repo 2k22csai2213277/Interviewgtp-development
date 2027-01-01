@@ -3,7 +3,7 @@ import { supabase } from "../supabase/client";
 
 export interface AiUsageEventInput {
   userId?: string | null;
-  provider: "gemini" | "openai" | "local-test-stub";
+  provider: "groq" | "gemini" | "openai" | "local-test-stub";
   model: string;
   feature: string;
   status: "ok" | "error" | "rate_limited" | "timeout";
@@ -17,6 +17,7 @@ export interface AiUsageEventInput {
 
 // Conservative approximate USD rates per 1M tokens for operational budgeting (not invoice-exact).
 const MODEL_COST_PER_1M_USD: Record<string, { input: number; output: number; blended: number }> = {
+  "gpt-oss-120b": { input: 0.33, output: 0.71, blended: 0.52 },
   "gemini-2.5-flash": { input: 0.15, output: 0.6, blended: 0.3 },
   "gemini-2.0-flash": { input: 0.1, output: 0.4, blended: 0.2 },
   "gpt-4o-mini": { input: 0.15, output: 0.6, blended: 0.3 },

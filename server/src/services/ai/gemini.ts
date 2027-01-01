@@ -1,3 +1,4 @@
+import { callGroq } from "./groq";
 import { config } from "../../config";
 import { recordAiCall } from "../../lib/metrics";
 import { CircuitBreaker, withRetry } from "../../lib/resilience";
@@ -36,6 +37,9 @@ class GeminiHttpError extends Error {
 }
 
 export interface GeminiCallInput {
+  live?: boolean;
+  publicAnnualRefresh?: boolean;
+  validate?: (value: unknown) => unknown;
   systemInstruction?: string;
   prompt: string;
   temperature?: number;
@@ -219,16 +223,39 @@ const callGeminiInternal = async (
   }
 };
 
+async function generate(input: GeminiCallInput, json: boolean) {
+  if (config.groqApiKey) {
+    if (config.nodeEnv !== "test" && (await getPlatformSettings()).aiEmergencyStop)
+      throw Error("AI processing paused");
+    try {
+      return await callGroq(input, json);
+    } catch {
+      if (!config.geminiApiKey) throw Error("Groq unavailable");
+    }
+  }
+  // Only the fixed, server-created annual prompt contains no user input.
+  if (!input.publicAnnualRefresh && !config.geminiUserAccessConfirmed)
+    throw Error("Gemini candidate processing is disabled");
+  const { text, totalTokens } = await callGeminiInternal({
+    ...input,
+    responseMimeType: json ? "application/json" : undefined
+  });
+  return {
+    data: json ? JSON.parse(stripJsonFence(text)) : text,
+    totalTokens,
+    model: input.model ?? config.geminiModel
+  };
+}
+
 export const generateGeminiText = async (input: GeminiCallInput): Promise<string> => {
-  const { text } = await callGeminiInternal(input);
-  return text;
+  return (await generate(input, false)).data as string;
 };
 
 export const generateGeminiJsonWithUsage = async <T>(
   input: GeminiCallInput
-): Promise<{ data: T; totalTokens: number }> => {
-  const { text, totalTokens } = await callGeminiInternal({ ...input, responseMimeType: "application/json" });
-  return { data: JSON.parse(stripJsonFence(text)) as T, totalTokens };
+): Promise<{ data: T; totalTokens: number; model: string }> => {
+  const result = await generate(input, true);
+  return { ...result, data: result.data as T };
 };
 
 export const generateGeminiJson = async <T>(input: GeminiCallInput): Promise<T> => {

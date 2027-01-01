@@ -77,6 +77,7 @@ router.get(
       available: true,
       range: `${days}d`,
       totalRequests,
+      groqRequests: rows.filter((r) => r.provider === "groq").length,
       geminiRequests: rows.filter((r) => r.provider === "gemini").length,
       openaiRequests: rows.filter((r) => r.provider === "openai").length,
       fallbackRequests: rows.filter((r) => r.is_fallback).length,
@@ -105,6 +106,7 @@ router.get(
       monthlyAiBudgetUsd: settings.monthlyAiBudgetUsd,
       source: settings.source,
       providers: {
+        groqConfigured: Boolean(config.groqApiKey),
         geminiConfigured: Boolean(config.geminiApiKey),
         geminiModel: config.geminiModel,
         geminiCircuitState: getGeminiCircuitState(),

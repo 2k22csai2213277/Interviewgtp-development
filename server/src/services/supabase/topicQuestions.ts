@@ -126,7 +126,7 @@ const createTopicQuestionPayloads = async (
   const display = topic.label;
   const chosenDifficulty = difficulty ?? "medium";
 
-  if (config.geminiApiKey) {
+  if (config.groqApiKey || config.geminiApiKey) {
     const topicAliases = Array.from(new Set([topic.value, topic.label, ...topic.aliases])).join(", ");
     const companyContext = company ? ` Target company style: ${company}.` : "";
     const responseSchema = {
@@ -183,6 +183,10 @@ Return JSON in this shape:
 }`,
       temperature: 0.35,
       maxOutputTokens: Math.max(1400, count * 420),
+      validate: (value) => {
+        if (generatedTopicQuestionSchema.parse((value as { questions: unknown }).questions).length < count)
+          throw Error("Insufficient questions");
+      },
       responseSchema
     });
 
@@ -217,7 +221,7 @@ Return JSON in this shape:
     });
   }
 
-  throw new ApiError(503, "Gemini API key is required to generate topic-specific interview questions");
+  throw new ApiError(503, "An AI provider is required to generate topic-specific interview questions");
 };
 
 export const ensureTopicQuestions = async (
@@ -264,9 +268,9 @@ export const loadResumeQuestions = async (
   const existing = await loadExisting(ids);
   if (existing.length >= limit) return existing.slice(0, limit);
 
-  if (!config.geminiApiKey) {
+  if (!(config.groqApiKey || config.geminiApiKey)) {
     if (existing.length) return existing;
-    throw new ApiError(503, "Gemini API key is required to generate resume-based interview questions");
+    throw new ApiError(503, "An AI provider is required to generate resume-based interview questions");
   }
 
   const experience = (resume.extracted_experience ?? {}) as Record<string, unknown>;
@@ -320,6 +324,10 @@ Hard requirements:
 Return JSON with a questions array.`,
     temperature: 0.35,
     maxOutputTokens: Math.max(1200, needed * 420),
+    validate: (value) => {
+      if (generatedResumeQuestionSchema.parse((value as { questions: unknown }).questions).length < needed)
+        throw Error("Insufficient questions");
+    },
     responseSchema
   });
 

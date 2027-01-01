@@ -190,7 +190,7 @@ const generatedQuestionSchema = z.array(
 );
 
 const generateAnnualFreshQuestions = async (year: number): Promise<CuratedQuestionSeed[]> => {
-  if (!config.geminiApiKey) return [];
+  if (!(config.groqApiKey || config.geminiApiKey)) return [];
 
   const responseSchema = {
     type: "object",
@@ -238,6 +238,8 @@ Requirements:
 - Detailed 3-5 sentence expected_answer with complexity, trade-offs, and failure modes.
 - Concise hint and 2-3 relevant tags.`,
       temperature: 0.45,
+      publicAnnualRefresh: true,
+      validate: (value) => generatedQuestionSchema.parse((value as { questions: unknown }).questions),
       maxOutputTokens: 2000,
       responseSchema
     });

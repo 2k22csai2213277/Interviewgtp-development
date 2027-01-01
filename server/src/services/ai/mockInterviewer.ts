@@ -114,8 +114,9 @@ export const buildMockReplyText = async (input: {
     ...input.transcript.map((message) => `${message.role.toUpperCase()}: ${message.content}`)
   ].join("\n");
 
-  if (config.geminiApiKey) {
+  if (config.groqApiKey || config.geminiApiKey) {
     return generateGeminiText({
+      live: true,
       systemInstruction: mockInterviewerPrompt,
       prompt: context,
       temperature: 0.35,
@@ -313,13 +314,15 @@ export const buildMockTurn = async (input: {
     "- Ask only one next question."
   ].join("\n");
 
-  if (config.geminiApiKey) {
+  if (config.groqApiKey || config.geminiApiKey) {
     try {
       const { data, totalTokens } = await generateGeminiJsonWithUsage<unknown>({
         systemInstruction,
         prompt,
         temperature: 0.35,
         maxOutputTokens: 1200,
+        live: true,
+        validate: (value) => mockTurnSchema.parse(value),
         responseSchema
       });
       if (input.userId && totalTokens > 0) {
@@ -330,8 +333,8 @@ export const buildMockTurn = async (input: {
       logger.warn(
         { reason: error instanceof Error ? error.message : String(error) },
         config.openaiApiKey
-          ? "Gemini mock turn failed; failing over to OpenAI"
-          : "Gemini mock turn failed; using local fallback"
+          ? "AI mock turn failed; failing over to OpenAI"
+          : "AI mock turn failed; using local fallback"
       );
     }
   }

@@ -1,4 +1,4 @@
-export type AiProviderName = "gemini" | "openai" | "local-test-stub";
+export type AiProviderName = "groq" | "gemini" | "openai" | "local-test-stub";
 
 const LATENCY_BUCKETS_MS = [50, 100, 250, 500, 1000, 2500, 5000, 10_000];
 

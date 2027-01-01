@@ -194,7 +194,7 @@ export const generateMockScorecard = async (session: SessionDetailForScorecard):
     Boolean((item.user_answer ?? item.voice_transcript ?? item.code_answer ?? "").trim())
   );
 
-  if (!answeredQuestions.length || (!config.geminiApiKey && !config.openaiApiKey)) {
+  if (!answeredQuestions.length || (!(config.groqApiKey || config.geminiApiKey) && !config.openaiApiKey)) {
     return buildLocalScorecard(session);
   }
 
@@ -272,25 +272,31 @@ export const generateMockScorecard = async (session: SessionDetailForScorecard):
   let modelUsed = "local-scorecard";
   let usedTokens = 0;
 
-  if (config.geminiApiKey) {
+  if (config.groqApiKey || config.geminiApiKey) {
     try {
       modelUsed = config.geminiScorecardModel;
-      const { data: raw, totalTokens } = await generateGeminiJsonWithUsage<unknown>({
+      const {
+        data: raw,
+        totalTokens,
+        model
+      } = await generateGeminiJsonWithUsage<unknown>({
         model: config.geminiScorecardModel,
         systemInstruction,
         prompt,
         temperature: 0.2,
         maxOutputTokens: 2000,
+        validate: (value) => llmScorecardSchema.parse(value),
         responseSchema
       });
       usedTokens += totalTokens;
+      modelUsed = model ?? modelUsed;
       parsed = llmScorecardSchema.parse(raw);
     } catch (error) {
       logger.warn(
         { reason: error instanceof Error ? error.message : String(error) },
         config.openaiApiKey
-          ? "Gemini scorecard generation failed; failing over to OpenAI"
-          : "Gemini scorecard generation failed; using local fallback"
+          ? "AI scorecard generation failed; failing over to OpenAI"
+          : "AI scorecard generation failed; using local fallback"
       );
     }
   }

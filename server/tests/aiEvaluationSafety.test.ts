@@ -13,6 +13,7 @@ describe("Task 2.4 AI evaluation quality, safety & resilience", () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("removes hardcoded gpt-4o and deprecated gemini-2.5-flash defaults", () => {
@@ -70,6 +71,7 @@ describe("Task 2.4 AI evaluation quality, safety & resilience", () => {
       );
     }) as typeof fetch;
 
+    vi.stubEnv("GEMINI_PAID_ADULT_ACCESS_CONFIRMED","true");
     process.env.GEMINI_API_KEY = "test-gemini-key";
     const mod = await import("../src/services/ai/gemini");
     (mod as { resetGeminiCircuitBreaker?: () => void }).resetGeminiCircuitBreaker?.();

@@ -44,6 +44,7 @@ type SessionQuestionWithQuestion = SessionQuestionRow & {
 export const SEMANTIC_OFF_TOPIC_THRESHOLD = 0.15;
 
 const aiProvider = () => {
+  if (config.groqApiKey) return "groq";
   if (config.geminiApiKey) return "gemini";
   if (config.openaiApiKey) return "openai";
   return "local-test-stub";
@@ -51,6 +52,7 @@ const aiProvider = () => {
 
 const modelUsed = () => {
   const provider = aiProvider();
+  if (provider === "groq") return "openai/gpt-oss-120b";
   if (provider === "gemini") return config.geminiModel;
   if (provider === "openai") return config.openaiModel;
   return "local-test-stub";
@@ -444,10 +446,7 @@ const evaluateWithLlm = async (
   }
 };
 
-const evaluateWithGemini = async (
-  question: QuestionRow,
-  userAnswer: string
-): Promise<{ evaluation: LlmEvaluation; totalTokens: number }> => {
+const evaluateWithGemini = async (question: QuestionRow, userAnswer: string) => {
   const userPrompt = buildEvaluatorUserPrompt({
     questionTitle: question.title,
     questionBody: question.body,
@@ -481,12 +480,17 @@ const evaluateWithGemini = async (
   let totalTokensSum = 0;
   let lastError: unknown;
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const { data: result, totalTokens } = await generateGeminiJsonWithUsage<unknown>({
+    const {
+      data: result,
+      totalTokens,
+      model
+    } = await generateGeminiJsonWithUsage<unknown>({
       systemInstruction: evaluatorSystemPrompt,
       prompt: userPrompt,
       temperature: 0.2,
       maxOutputTokens: 1200,
       enableThinking: true,
+      validate: (value) => normalizeAndVerifyEvaluation(value, question.id, userAnswer, question.rubric),
       responseSchema
     });
     totalTokensSum += totalTokens;
@@ -494,6 +498,7 @@ const evaluateWithGemini = async (
       const evaluation = normalizeAndVerifyEvaluation(result, question.id, userAnswer, question.rubric);
       return {
         evaluation,
+        model,
         totalTokens: totalTokensSum
       };
     } catch (err) {
@@ -501,7 +506,7 @@ const evaluateWithGemini = async (
       if (attempt < 2) {
         logger.warn(
           { questionId: question.id, attempt, reason: err instanceof Error ? err.message : String(err) },
-          "Gemini evaluation failed rubric validation; retrying once"
+          "AI evaluation failed rubric validation; retrying once"
         );
       }
     }
@@ -608,9 +613,11 @@ export const evaluateSessionQuestion = async (
     let effectiveModel = modelUsed();
     let llmOutcome: { evaluation: LlmEvaluation; totalTokens: number };
 
-    if (provider === "gemini") {
+    if (provider === "groq" || provider === "gemini") {
       try {
-        llmOutcome = await evaluateWithGemini(question, userAnswer);
+        const result = await evaluateWithGemini(question, userAnswer);
+        llmOutcome = result;
+        effectiveModel = result.model ?? effectiveModel;
       } catch (geminiError) {
         if (!config.openaiApiKey) {
           throw geminiError;
@@ -620,7 +627,7 @@ export const evaluateSessionQuestion = async (
             questionId: question.id,
             reason: geminiError instanceof Error ? geminiError.message : String(geminiError)
           },
-          "Gemini evaluation failed; failing over to OpenAI"
+          "AI evaluation failed; failing over to OpenAI"
         );
         effectiveProvider = "openai";
         effectiveModel = config.openaiModel;
