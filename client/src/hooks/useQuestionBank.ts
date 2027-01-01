@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
+import toast from "react-hot-toast";
 import { useSession } from "./useSession";
 import {
   questionsService,
@@ -43,11 +44,9 @@ const parseIntParam = (raw: string | null, fallback: number) => {
 };
 
 export const useQuestionBank = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { createSession } = useSession();
 
-  const [selected, setSelected] = useState<Question | null>(null);
   const [launchingId, setLaunchingId] = useState<string | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const inFlightRef = useRef(false);
@@ -186,6 +185,7 @@ export const useQuestionBank = () => {
   const query = useQuery({
     queryKey: ["questions", "list", viewer, filters],
     queryFn: () => questionsService.list(filters),
+    refetchOnWindowFocus: false,
     staleTime: resumeOnly ? 0 : 30_000
   });
 
@@ -212,12 +212,27 @@ export const useQuestionBank = () => {
       if (inFlightRef.current || createSession.isPending) return;
       const mode: SessionMode =
         modeOverride ?? (getQuestionFormat(question) === "coding" ? "code" : "practice");
+      // Open synchronously during the user gesture, before session creation awaits the API.
+      const tab = window.open("about:blank", "_blank");
+      if (!tab) {
+        toast.error("Allow pop-ups to start a session in a new tab.");
+        return;
+      }
+      tab.opener = null;
+      tab.document.title = "Starting session";
+      tab.document.body.textContent = "Starting your session...";
       inFlightRef.current = true;
       setLaunchingId(question.id);
       createSession.mutate(
         { mode, questionId: question.id, questionCount: 1, difficultyFilter: question.difficulty },
         {
-          onSuccess: ({ session }) => navigate(`/session/${session.id}`),
+          onSuccess: ({ session }) => {
+            if (!tab.closed) tab.location.replace(`/session/${session.id}`);
+          },
+          onError: (error) => {
+            tab.close();
+            toast.error(error instanceof Error ? error.message : "Unable to start session");
+          },
           onSettled: () => {
             inFlightRef.current = false;
             setLaunchingId(null);
@@ -225,7 +240,7 @@ export const useQuestionBank = () => {
         }
       );
     },
-    [createSession, navigate]
+    [createSession]
   );
 
   const activeFilterCount =
@@ -242,7 +257,6 @@ export const useQuestionBank = () => {
     section,
     resumeOnly,
     switchScope: (personal: boolean) => {
-      setSelected(null);
       setSearchParams(personal ? { scope: "resume" } : {});
     },
     handleSectionChange,
@@ -268,8 +282,6 @@ export const useQuestionBank = () => {
     setPage: (p: number) => updateParams({ page: p <= 1 ? null : String(p) }),
     pageSize,
     setPageSize: (s: number) => updateParams({ pageSize: s === 20 ? null : String(s) }, true),
-    selected,
-    setSelected,
     launchingId,
     creatingSession: createSession.isPending,
     editionQuery,

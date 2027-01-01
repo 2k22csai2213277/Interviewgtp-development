@@ -1,13 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import QuestionDetail from "../components/questions/QuestionDetail";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { classifyQuestionFormat } from "../lib/questionFormat";
 
 const mockList = vi.fn();
-const mockMutate = vi.fn((_vars: unknown, opts?: { onSettled?: () => void }) => {
-  opts?.onSettled?.();
-});
+const mockMutate = vi.fn(
+  (
+    _vars: unknown,
+    opts?: { onSuccess?: (v: { session: { id: string } }) => void; onSettled?: () => void }
+  ) => {
+    opts?.onSuccess?.({ session: { id: "started" } });
+    opts?.onSettled?.();
+  }
+);
 
 vi.mock("../services/questions", () => ({
   questionsService: {
@@ -17,6 +24,7 @@ vi.mock("../services/questions", () => ({
       count: 14,
       autoUpdatesAnnually: true
     })),
+    get: async () => SAMPLE_QUESTIONS[0],
     topics: vi.fn(async () => []),
     list: (...args: unknown[]) => mockList(...args)
   }
@@ -109,8 +117,12 @@ describe("Phase 4: Question Bank", () => {
     ).toBe("coding");
   });
 
-  it("keeps badges, row buttons, detail modal, and launched session mode aligned per question", async () => {
-    renderPage();
+  it("keeps badges, row buttons, detail links, and launched session mode aligned per question", async () => {
+    const replace = vi.fn();
+    const open = vi
+      .spyOn(window, "open")
+      .mockImplementation(() => ({ document: { body: {} }, location: { replace } }) as unknown as Window);
+    renderPage("/questions?category=database&difficulty=easy&page=2&pageSize=10");
 
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row");
@@ -135,11 +147,31 @@ describe("Phase 4: Question Bank", () => {
       expect.any(Object)
     );
 
-    // Open modal for conceptual DB question -> primary CTA is Practice written
-    fireEvent.click(within(conceptRow).getByRole("button", { name: "ACID Properties" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Written")).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: /Practice written/i }));
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(replace).toHaveBeenCalledWith("/session/started");
+    open.mockRestore();
+    const link = within(conceptRow).getByRole("link", { name: "ACID Properties" });
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("href", "/questions/db-concept");
+    expect(mockList).toHaveBeenLastCalledWith(
+      expect.objectContaining({ category: "database", difficulty: "easy", cursor: 10 })
+    );
+    expect(table).toBeInTheDocument();
+  });
+
+  it("starts written practice from a standalone question tab", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/questions/db-concept"]}>
+          <Routes>
+            <Route path="/questions/:id" element={<QuestionDetail />} />
+            <Route path="/session/:id" element={<p>Session opened</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Practice written/i }));
+    expect(await screen.findByText("Session opened")).toBeInTheDocument();
     expect(mockMutate).toHaveBeenLastCalledWith(
       expect.objectContaining({ questionId: "db-concept", mode: "practice" }),
       expect.any(Object)

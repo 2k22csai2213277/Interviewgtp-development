@@ -6,7 +6,6 @@ import { DataState } from "../components/ui/DataState";
 import { Skeleton } from "../components/ui/Skeleton";
 import { QuestionFiltersBar } from "../components/questions/QuestionFiltersBar";
 import { QuestionTable } from "../components/questions/QuestionTable";
-import { QuestionDetailModal } from "../components/questions/QuestionDetailModal";
 import { useQuestionBank } from "../hooks/useQuestionBank";
 
 export default function QuestionBank() {
@@ -127,20 +126,11 @@ function QuestionBankContent() {
             totalPages={bank.totalPages}
             launchingId={bank.launchingId}
             creatingSession={bank.creatingSession}
-            onSelect={bank.setSelected}
             onLaunch={bank.launchQuestion}
             onPageChange={bank.setPage}
             onPageSizeChange={bank.setPageSize}
           />
         </DataState>
-
-        <QuestionDetailModal
-          question={bank.selected}
-          launchingId={bank.launchingId}
-          creatingSession={bank.creatingSession}
-          onClose={() => bank.setSelected(null)}
-          onLaunch={bank.launchQuestion}
-        />
       </PageContainer>
     </PageWrapper>
   );

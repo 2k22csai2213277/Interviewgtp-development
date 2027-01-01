@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -67,7 +67,7 @@ describe("Task 3.4 modular decomposition of MockInterview and QuestionBank", () 
       "components/mock/MockStudio.tsx",
       "components/questions/QuestionFiltersBar.tsx",
       "components/questions/QuestionTable.tsx",
-      "components/questions/QuestionDetailModal.tsx"
+      "components/questions/QuestionDetail.tsx"
     ];
 
     for (const rel of filesToCheck) {
@@ -78,7 +78,7 @@ describe("Task 3.4 modular decomposition of MockInterview and QuestionBank", () 
     }
   });
 
-  it("renders decomposed QuestionBank with filters, rows, and problem preview modal", async () => {
+  it("renders decomposed QuestionBank with filters, rows, and new-tab problem links", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={qc}>
@@ -94,8 +94,9 @@ describe("Task 3.4 modular decomposition of MockInterview and QuestionBank", () 
     expect(screen.getByText("Written Answer Section")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /sync 2026/i })).not.toBeInTheDocument();
 
-    fireEvent.click(within(table).getByText("LRU Cache"));
-    expect(await screen.findByText(/Implement an O\(1\) LRU cache\./i)).toBeInTheDocument();
+    const link = within(table).getByRole("link", { name: /LRU Cache/ });
+    expect(link).toHaveAttribute("href", "/questions/q-1");
+    expect(link).toHaveAttribute("target", "_blank");
   });
 
   it("renders decomposed MockInterview lobby controls cleanly", async () => {

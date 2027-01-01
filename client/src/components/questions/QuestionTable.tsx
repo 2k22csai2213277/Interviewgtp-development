@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Code2, FileText, Lock } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -33,6 +34,7 @@ const LaunchButton = ({
     variant={coding ? "primary" : "outline"}
     className={`whitespace-nowrap ${mobile ? "min-h-[40px] shrink-0" : ""}`}
     loading={loading}
+    title="Start session in a new tab"
     onClick={() => onLaunch(question)}
   >
     {coding ? (
@@ -54,7 +56,6 @@ interface QuestionTableProps {
   totalPages: number;
   launchingId: string | null;
   creatingSession: boolean;
-  onSelect: (q: Question) => void;
   onLaunch: (q: Question, mode?: SessionMode) => void;
   onPageChange: (nextPage: number) => void;
   onPageSizeChange: (nextSize: number) => void;
@@ -70,7 +71,6 @@ export const QuestionTable = ({
   totalPages,
   launchingId,
   creatingSession,
-  onSelect,
   onLaunch,
   onPageChange,
   onPageSizeChange
@@ -88,13 +88,15 @@ export const QuestionTable = ({
           return (
             <li key={question.id} className="space-y-2.5 p-4">
               <div className="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => onSelect(question)}
+                <Link
+                  to={`/questions/${question.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open question in a new tab"
                   className="min-w-0 text-left text-sm font-semibold text-ink hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:hover:text-blue-400"
                 >
                   {question.title}
-                </button>
+                </Link>
                 {question.is_premium ? (
                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-label="Premium problem" />
                 ) : null}
@@ -172,9 +174,11 @@ export const QuestionTable = ({
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-start gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelect(question)}
+                      <Link
+                        to={`/questions/${question.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open question in a new tab"
                         className="text-left font-semibold text-ink hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:hover:text-blue-400"
                       >
                         {question.title}
@@ -183,7 +187,7 @@ export const QuestionTable = ({
                             {edition}
                           </span>
                         ) : null}
-                      </button>
+                      </Link>
                       {question.is_premium ? (
                         <Lock
                           className="mt-1 h-3.5 w-3.5 shrink-0 text-amber-500"

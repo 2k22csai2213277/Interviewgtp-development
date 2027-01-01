@@ -22,6 +22,7 @@ const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const QuestionDetail = lazy(() => import("./components/questions/QuestionDetail"));
 const QuestionBank = lazy(() => import("./pages/QuestionBank"));
 const Session = lazy(() => import("./pages/Session"));
 const SessionResults = lazy(() => import("./pages/SessionResults"));
@@ -358,6 +359,14 @@ export default function App() {
             element={
               <AppShell ready={authReady}>
                 <Dashboard />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/questions/:id"
+            element={
+              <AppShell ready={authReady}>
+                <QuestionDetail />
               </AppShell>
             }
           />
