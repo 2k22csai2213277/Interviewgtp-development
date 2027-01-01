@@ -28,6 +28,7 @@ const withSingleFlight = async <T>(key: string, loader: () => Promise<T>): Promi
 };
 
 const querySchema = z.object({
+  scope: z.literal("resume").optional(),
   category: z.string().optional(),
   section: z.enum(["coding", "written"]).optional(),
   difficulty: z.enum(["easy", "medium", "hard"]).optional(),
@@ -52,8 +53,28 @@ const hideAnswerForFreeUser = (question: Record<string, unknown>, plan: string) 
   };
 };
 
-const loadQuestionsPage = async (query: z.infer<typeof querySchema>, plan: string) => {
-  const key = `questions:${plan}:${JSON.stringify(query)}`;
+const loadQuestionsPage = async (
+  query: z.infer<typeof querySchema>,
+  plan: string,
+  resumeOwnerId?: string
+) => {
+  const key = `questions:v2:${plan}:${JSON.stringify(query)}`;
+  const fetchPage = async () => {
+    const { data, error, count, meta } = await listQuestions({
+      ...query,
+      resumeOwnerId,
+      includeExpectedAnswer: plan !== "free"
+    });
+    if (error) throw new ApiError(500, "Failed to load questions", error);
+    const rows = data ?? [];
+    return {
+      questions: rows.map((question) => hideAnswerForFreeUser(question, plan)),
+      nextCursor: query.cursor + rows.length < count ? query.cursor + query.limit : null,
+      total: count,
+      meta
+    };
+  };
+  if (resumeOwnerId) return fetchPage();
   const cached = await cache.getJson<Record<string, unknown>>(key);
   if (cached) return cached;
 
@@ -61,19 +82,7 @@ const loadQuestionsPage = async (query: z.infer<typeof querySchema>, plan: strin
     const again = await cache.getJson<Record<string, unknown>>(key);
     if (again) return again;
 
-    const { data, error, count, meta } = await listQuestions({
-      ...query,
-      includeExpectedAnswer: plan !== "free"
-    });
-    if (error) throw new ApiError(500, "Failed to load questions", error);
-
-    const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
-    const response = {
-      questions: rows.map((question) => hideAnswerForFreeUser(question, plan)),
-      nextCursor: query.cursor + rows.length < (count ?? 0) ? query.cursor + query.limit : null,
-      total: count ?? 0,
-      meta: meta ?? { hasCompanies: true, hasScores: true }
-    };
+    const response = await fetchPage();
     await cache.setJson(key, response, QUESTION_CACHE_TTL_SECONDS);
     return response;
   });
@@ -94,7 +103,7 @@ const loadEditionCached = async () => {
 };
 
 const loadTopicsCached = async () => {
-  const key = "questions:topics";
+  const key = "questions:v2:topics";
   const cached = await cache.getJson<{ topics: Awaited<ReturnType<typeof getTopicOptions>> }>(key);
   if (cached) return cached;
 
@@ -124,7 +133,12 @@ router.get(
   asyncHandler(async (req, res) => {
     const user = requireUser(req);
     const query = querySchema.parse(req.query);
-    const response = await loadQuestionsPage(query, user.profile.plan);
+    res.set("Cache-Control", "private, no-store");
+    const response = await loadQuestionsPage(
+      query,
+      user.profile.plan,
+      query.scope === "resume" ? user.id : undefined
+    );
     return res.json(response);
   })
 );
@@ -199,8 +213,9 @@ router.get(
   "/:id",
   asyncHandler(async (req, res) => {
     const user = requireUser(req);
+    res.set("Cache-Control", "private, no-store");
     const id = z.string().uuid().parse(req.params.id);
-    const { data, error } = await getQuestionById(id);
+    const { data, error } = await getQuestionById(id, user.id);
     if (error || !data) throw new ApiError(404, "Question not found", error);
     assertQuestionAccessAllowed(user.profile, data as { is_premium?: boolean | null });
     return res.json({ question: hideAnswerForFreeUser(data, user.profile.plan) });

@@ -34,6 +34,7 @@ const mockSupabaseRpc = vi.fn().mockResolvedValue({
       { table_name: "profiles", column_name: "leaderboard_display_name" },
       { table_name: "questions", column_name: "edition_year" },
       { table_name: "questions", column_name: "owner_user_id" },
+      { table_name: "questions", column_name: "is_resume_question" },
       { table_name: "questions", column_name: "session_id" },
       { table_name: "stripe_events", column_name: "status" },
       { table_name: "usage_counters", column_name: "tokens_used" }
@@ -101,7 +102,10 @@ describe("Task 4.5: Health, Readiness & Graceful Shutdown", () => {
 
       const readyOk = await fetch(`http://127.0.0.1:${port}/ready`);
       expect(readyOk.status).toBe(200);
-      const readyOkJson = (await readyOk.json()) as { ok: boolean; checks: { database: string; redis: string } };
+      const readyOkJson = (await readyOk.json()) as {
+        ok: boolean;
+        checks: { database: string; redis: string };
+      };
       expect(readyOkJson.ok).toBe(true);
       expect(readyOkJson.checks.database).toBe("ok");
 

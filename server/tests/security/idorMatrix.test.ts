@@ -40,6 +40,7 @@ vi.mock("../../src/services/supabase/client", () => ({
       const filters: Array<[string, unknown]> = [];
       const builder: Record<string, unknown> = {
         select: () => builder,
+        or: () => builder,
         eq: (col: string, val: unknown) => {
           filters.push([col, val]);
           return builder;
@@ -77,10 +78,7 @@ const extractPrefix = (layer: Record<string, unknown>): string => {
   }
   const regexp = layer.regexp as RegExp | undefined;
   if (!regexp) return "";
-  const raw = regexp.source
-    .replace("\\/?(?=\\/|$)", "")
-    .replace("^\\/", "/")
-    .replace(/\\\//g, "/");
+  const raw = regexp.source.replace("\\/?(?=\\/|$)", "").replace("^\\/", "/").replace(/\\\//g, "/");
   return raw === "/" ? "" : raw;
 };
 
@@ -129,7 +127,12 @@ describe("Phase 5B.6: Programmatic IDOR Matrix across /api/v1 router", () => {
 
         if (target.method !== "GET" && target.method !== "HEAD") {
           if (target.path.includes("/answer")) {
-            body = JSON.stringify({ questionId: FOREIGN_ID, userAnswer: "forged answer", timeSpent: 10, hintsUsed: 0 });
+            body = JSON.stringify({
+              questionId: FOREIGN_ID,
+              userAnswer: "forged answer",
+              timeSpent: 10,
+              hintsUsed: 0
+            });
           } else if (target.path === "/api/v1/evaluate") {
             body = JSON.stringify({ sessionQuestionId: FOREIGN_ID });
           } else if (target.path === "/api/v1/mock/respond") {

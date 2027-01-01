@@ -173,7 +173,19 @@ vi.mock("../src/services/supabase/client", () => {
           return { data: inserted, error: null };
         }
         const onlyPublished = hasEq("is_published", true);
-        const rows = state.insertedQuestions.filter((q) => (onlyPublished ? q.is_published === true : true));
+        const visibility = filters.find(([c]) => c === "visibility")?.[1];
+        const rows = state.insertedQuestions.filter((q) => {
+          if (visibility)
+            return (
+              q.is_published === true ||
+              (q.is_resume_question === true &&
+                visibility ===
+                  `is_published.eq.true,and(is_resume_question.eq.true,owner_user_id.eq.${q.owner_user_id})`)
+            );
+          if (hasEq("is_resume_question", true))
+            return q.is_resume_question && hasEq("owner_user_id", q.owner_user_id);
+          return !onlyPublished || q.is_published === true;
+        });
         const idFilter = filters.find(([c]) => c === "id")?.[1];
         if (idFilter) {
           const hit = rows.find((r) => r.id === idFilter);
@@ -222,6 +234,10 @@ vi.mock("../src/services/supabase/client", () => {
 
     const chain: Record<string, unknown> = {
       select: () => chain,
+      or: (expr: string) => {
+        filters.push(["visibility", expr]);
+        return chain;
+      },
       insert: (payload: Record<string, unknown>) => {
         pendingInsert = payload;
         return chain;
@@ -373,6 +389,23 @@ describe("Task 2.3 mock interview server-side state & isolation", () => {
       state.currentUserId = USER_B;
       const qRes = await fetch(`${baseUrl}/api/questions/${generated.id}`);
       expect(qRes.status).toBe(404);
+      const personal = {
+        ...generated,
+        id: "12345678-1234-4234-8234-123456789abc",
+        is_resume_question: true,
+        session_id: null
+      };
+      state.insertedQuestions.push(personal);
+      const url = `${baseUrl}/api/questions`;
+      const mine = async () =>
+        (await fetch(url + "?scope=resume")).json() as Promise<{ questions: { id: string }[] }>;
+      expect((await fetch(url + "/" + personal.id)).status).toBe(404);
+      expect((await mine()).questions).toHaveLength(0);
+      state.currentUserId = USER_A;
+      expect((await fetch(url + "/" + personal.id)).status).toBe(200);
+      expect((await mine()).questions.map((q) => q.id)).toEqual([personal.id]);
+      state.currentUserId = USER_B;
+      expect((await mine()).questions).toHaveLength(0);
     } finally {
       server.close();
     }

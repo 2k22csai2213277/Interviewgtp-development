@@ -6,7 +6,14 @@ export const findOwnedSessionQuestionForEvaluation = async (sessionQuestionId: s
     .select("*, questions(*), sessions!inner(user_id)")
     .eq("id", sessionQuestionId)
     .eq("sessions.user_id", userId)
-    .single();
+    .single()
+    .then((result) => {
+      const question = result.data?.questions as
+        { is_resume_question?: boolean; owner_user_id?: string } | undefined;
+      return question?.is_resume_question && question.owner_user_id !== userId
+        ? { ...result, data: null }
+        : result;
+    });
 
 export const findCompletedEvaluationForSessionQuestion = async (sessionQuestionId: string, userId: string) =>
   supabase

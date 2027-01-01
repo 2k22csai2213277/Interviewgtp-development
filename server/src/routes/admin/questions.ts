@@ -97,6 +97,8 @@ router.get(
         "id, category_id, title, difficulty, company_tags, tags, edition_year, is_premium, is_published, avg_score, attempt_count, created_at",
         { count: "exact" }
       )
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
       .order("created_at", { ascending: false })
       .range(query.offset, query.offset + query.limit - 1);
 
@@ -135,6 +137,8 @@ router.get(
       .select(
         "id, category_id, title, body, expected_answer, rubric, difficulty, company_tags, tags, hint, edition_year, is_premium, is_published, avg_score, attempt_count, created_at"
       )
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
       .eq("id", questionId)
       .maybeSingle();
 
@@ -238,6 +242,8 @@ router.patch(
     const { data: prev } = await supabase
       .from("questions")
       .select("id, title, difficulty, is_premium, is_published")
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
       .eq("id", questionId)
       .maybeSingle();
     if (!prev) throw new ApiError(404, "Question not found");
@@ -254,7 +260,12 @@ router.patch(
     if (body.isPremium !== undefined) patch.is_premium = body.isPremium;
     if (body.editionYear !== undefined) patch.edition_year = body.editionYear;
 
-    const { error } = await supabase.from("questions").update(patch).eq("id", questionId);
+    const { error } = await supabase
+      .from("questions")
+      .update(patch)
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
+      .eq("id", questionId);
     if (error) throw new ApiError(500, "Failed to update question", error);
 
     await writeAdminAuditLog({
@@ -287,6 +298,8 @@ router.post(
     const { data: prev } = await supabase
       .from("questions")
       .select("id, title, is_published")
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
       .eq("id", questionId)
       .maybeSingle();
     if (!prev) throw new ApiError(404, "Question not found");
@@ -301,6 +314,8 @@ router.post(
     const { error } = await supabase
       .from("questions")
       .update({ is_published: nextPublished })
+      .eq("is_resume_question", false)
+      .is("owner_user_id", null)
       .eq("id", questionId);
     if (error) throw new ApiError(500, "Failed to transition question status", error);
 

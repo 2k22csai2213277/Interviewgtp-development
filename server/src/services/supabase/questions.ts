@@ -2,6 +2,7 @@ import { supabase } from "./client";
 import { classifyQuestionFormat, type QuestionFormat } from "../../lib/questionFormat";
 
 export interface QuestionFilters {
+  resumeOwnerId?: string;
   category?: string;
   section?: QuestionFormat;
   difficulty?: string;
@@ -68,8 +69,11 @@ export const listQuestions = async (filters: QuestionFilters) => {
   let query = supabase
     .from("questions")
     .select(selectFields)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id");
+  query = filters.resumeOwnerId
+    ? query.eq("is_resume_question", true).eq("owner_user_id", filters.resumeOwnerId)
+    : query.eq("is_published", true);
 
   if (filters.category) {
     const slugMap = await getCategorySlugMap();
@@ -164,12 +168,12 @@ export const listQuestions = async (filters: QuestionFilters) => {
   };
 };
 
-export const getQuestionById = async (id: string) =>
+export const getQuestionById = async (id: string, userId: string) =>
   supabase
     .from("questions")
     .select(`${QUESTION_LIST_FIELDS_WITH_ANSWER}, model_answer_summary`)
     .eq("id", id)
-    .eq("is_published", true)
+    .or(`is_published.eq.true,and(is_resume_question.eq.true,owner_user_id.eq.${userId})`)
     .single();
 
 export const getDailyQuestions = async () =>

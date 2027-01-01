@@ -42,7 +42,34 @@ export const QuestionDetailModal = ({
             ))}
           </div>
 
-          <p className="whitespace-pre-line text-sm leading-6 text-ink">{question.body}</p>
+          <div className="space-y-4 text-sm leading-6 text-ink">
+            {(question.body ?? "")
+              .replace(/\r\n/g, "\n")
+              .split(/\n\n(?=Example \d+|Constraints\n)/)
+              .map((block, index) => {
+                const [heading, ...lines] = block.split("\n");
+                if (!lines.length || !/^(Description|Example \d+|Constraints)$/.test(heading))
+                  return (
+                    <p key={index} className="whitespace-pre-wrap">
+                      {block}
+                    </p>
+                  );
+                return (
+                  <section key={index}>
+                    <h3 className="mb-1 font-semibold">{heading}</h3>
+                    <div
+                      className={
+                        heading.startsWith("Example")
+                          ? "rounded-lg bg-canvas p-3 font-mono whitespace-pre-wrap break-words"
+                          : "whitespace-pre-wrap"
+                      }
+                    >
+                      {lines.join("\n")}
+                    </div>
+                  </section>
+                );
+              })}
+          </div>
 
           {(question.tags ?? []).length > 0 ? (
             <div className="flex flex-wrap gap-1.5">

@@ -15,10 +15,15 @@ export const getSessionWithDetails = async (sessionId: string, userId: string) =
     const row = result.data as {
       session_questions: Array<Record<string, unknown>>;
     };
-    row.session_questions = row.session_questions.map((sq) => ({
-      ...sq,
-      evaluations: Array.isArray(sq.evaluations) ? sq.evaluations : sq.evaluations ? [sq.evaluations] : []
-    }));
+    row.session_questions = row.session_questions
+      .filter((sq) => {
+        const question = sq.questions as { is_resume_question?: boolean; owner_user_id?: string } | null;
+        return !question?.is_resume_question || question.owner_user_id === userId;
+      })
+      .map((sq) => ({
+        ...sq,
+        evaluations: Array.isArray(sq.evaluations) ? sq.evaluations : sq.evaluations ? [sq.evaluations] : []
+      }));
   }
 
   return result;

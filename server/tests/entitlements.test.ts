@@ -162,6 +162,7 @@ vi.mock("../src/services/supabase/client", () => {
 
     const chain: Record<string, unknown> = {
       select: () => chain,
+      or: () => chain,
       insert: (payload: unknown) => {
         pendingInsert = payload;
         return chain;

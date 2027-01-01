@@ -1,3 +1,4 @@
+import { useAuthStore } from "../store/authStore";
 import { Calendar, SearchX } from "lucide-react";
 import { PageContainer, PageHeader } from "../components/layout/PageContainer";
 import { PageWrapper } from "../components/layout/PageWrapper";
@@ -9,6 +10,11 @@ import { QuestionDetailModal } from "../components/questions/QuestionDetailModal
 import { useQuestionBank } from "../hooks/useQuestionBank";
 
 export default function QuestionBank() {
+  const viewer = useAuthStore((state) => state.session?.user.id);
+  return <QuestionBankContent key={viewer} />;
+}
+
+function QuestionBankContent() {
   const bank = useQuestionBank();
   const editionCount = bank.editionQuery.data?.count;
 
@@ -18,14 +24,16 @@ export default function QuestionBank() {
         <PageHeader
           title="Question Bank"
           description={
-            bank.query.isLoading
-              ? "Loading curated coding and written interview questions…"
-              : bank.query.isError
-                ? "Couldn't load the question list. Please try again."
-                : `${bank.totalCount} ${bank.totalCount === 1 ? "question" : "questions"} across coding and written rounds.`
+            bank.resumeOnly
+              ? "Only you can see questions from your resume interviews."
+              : bank.query.isLoading
+                ? "Loading curated coding and written interview questions…"
+                : bank.query.isError
+                  ? "Couldn't load the question list. Please try again."
+                  : `${bank.totalCount} ${bank.totalCount === 1 ? "question" : "questions"} across coding and written rounds.`
           }
           actions={
-            typeof editionCount === "number" && editionCount > 0 ? (
+            !bank.resumeOnly && typeof editionCount === "number" && editionCount > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3 py-1.5 text-xs font-medium text-muted">
                 <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
                 {bank.currentYear} edition · {editionCount} original
@@ -34,6 +42,19 @@ export default function QuestionBank() {
           }
         />
 
+        <div className="flex gap-2" role="group" aria-label="Question source">
+          {["Public bank", "My resume"].map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={bank.resumeOnly === (index === 1)}
+              className="rounded-lg border border-border-default px-4 py-2 text-sm font-medium text-ink aria-pressed:bg-indigo-600 aria-pressed:text-white"
+              onClick={() => bank.switchScope(index === 1)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <QuestionFiltersBar
           section={bank.section}
           onSectionChange={bank.handleSectionChange}
@@ -88,7 +109,9 @@ export default function QuestionBank() {
               : {
                   icon: SearchX,
                   title: "No questions available",
-                  description: "Questions will appear here once published.",
+                  description: bank.resumeOnly
+                    ? "Start a resume interview to generate your private questions."
+                    : "Questions will appear here once published.",
                   actionLabel: "Back to overview",
                   actionTo: "/dashboard"
                 }

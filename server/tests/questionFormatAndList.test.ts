@@ -13,10 +13,7 @@ const mockCategories = vi.hoisted(() => ({
 
 vi.mock("../src/services/supabase/client", () => {
   const buildQuery = (table: string) => {
-    let rows =
-      table === "categories"
-        ? [...mockCategories.current]
-        : mockRows.current.filter((r) => r.is_published !== false);
+    let rows = table === "categories" ? [...mockCategories.current] : [...mockRows.current];
 
     const builder: Record<string, unknown> = {
       select: () => builder,
@@ -48,15 +45,18 @@ vi.mock("../src/services/supabase/client", () => {
           const needle = match[1].toLowerCase();
           rows = rows.filter(
             (r) =>
-              String(r.title ?? "").toLowerCase().includes(needle) ||
-              String(r.body ?? "").toLowerCase().includes(needle)
+              String(r.title ?? "")
+                .toLowerCase()
+                .includes(needle) ||
+              String(r.body ?? "")
+                .toLowerCase()
+                .includes(needle)
           );
         }
         return builder;
       },
       order: () => builder,
-      then: (resolve: (val: unknown) => unknown) =>
-        Promise.resolve(resolve({ data: rows, error: null }))
+      then: (resolve: (val: unknown) => unknown) => Promise.resolve(resolve({ data: rows, error: null }))
     };
     return builder;
   };
@@ -261,4 +261,16 @@ describe("Phase 4: shared question format classification and listQuestions", () 
     expect(byAvg.count).toBe(3);
     expect(byDiff.data?.map((q) => q.id)).toEqual(["q-high", "q-zero", "q-unscored"]);
   });
+});
+
+it("isolates private resume lists from public, mock and other users' rows", async () => {
+  mockRows.current = [
+    { id: "public", is_published: true },
+    { id: "mine", is_published: false, owner_user_id: "a", is_resume_question: true },
+    { id: "other", is_published: false, owner_user_id: "b", is_resume_question: true },
+    { id: "mock", is_published: false, owner_user_id: "a", is_resume_question: false }
+  ];
+  const page = { limit: 20, cursor: 0 };
+  expect((await listQuestions(page)).data?.map((q) => q.id)).toEqual(["public"]);
+  expect((await listQuestions({ ...page, resumeOwnerId: "a" })).data?.map((q) => q.id)).toEqual(["mine"]);
 });

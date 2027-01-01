@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuthStore } from "../store/authStore";
 import { useSession } from "./useSession";
 import {
   questionsService,
@@ -51,6 +52,8 @@ export const useQuestionBank = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const inFlightRef = useRef(false);
 
+  const resumeOnly = searchParams.get("scope") === "resume";
+  const viewer = useAuthStore((state) => state.session?.user.id);
   const rawSection = searchParams.get("section") as SectionTab | null;
   const section: SectionTab = rawSection && VALID_SECTIONS.has(rawSection) ? rawSection : "all";
   const category = searchParams.get("category") || "all";
@@ -154,6 +157,7 @@ export const useQuestionBank = () => {
 
   const filters: QuestionFilters = useMemo(
     () => ({
+      scope: resumeOnly ? "resume" : undefined,
       section: section === "all" ? undefined : section,
       category: category === "all" ? undefined : category,
       difficulty: difficulty === "all" ? undefined : difficulty,
@@ -164,14 +168,25 @@ export const useQuestionBank = () => {
       limit: pageSize,
       cursor: (page - 1) * pageSize
     }),
-    [section, category, difficulty, company, editionOnly, currentYear, search, sort, pageSize, page]
+    [
+      resumeOnly,
+      section,
+      category,
+      difficulty,
+      company,
+      editionOnly,
+      currentYear,
+      search,
+      sort,
+      pageSize,
+      page
+    ]
   );
 
   const query = useQuery({
-    queryKey: ["questions", "list", filters],
+    queryKey: ["questions", "list", viewer, filters],
     queryFn: () => questionsService.list(filters),
-    placeholderData: keepPreviousData,
-    staleTime: 30_000
+    staleTime: resumeOnly ? 0 : 30_000
   });
 
   const questions = useMemo(
@@ -225,6 +240,11 @@ export const useQuestionBank = () => {
 
   return {
     section,
+    resumeOnly,
+    switchScope: (personal: boolean) => {
+      setSelected(null);
+      setSearchParams(personal ? { scope: "resume" } : {});
+    },
     handleSectionChange,
     category,
     setCategory: (v: string) => updateParams({ category: v === "all" ? null : v }, true),

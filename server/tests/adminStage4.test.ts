@@ -102,13 +102,15 @@ const makeChain = (table: string) => {
     }
     if (table === "profiles") return profiles;
     if (table === "questions") return questions;
-    if (table === "categories") return [{ id: CATEGORY_ID, name: "System Design", slug: "sd", type: "system_design" }];
+    if (table === "categories")
+      return [{ id: CATEGORY_ID, name: "System Design", slug: "sd", type: "system_design" }];
     if (table === "jobs") return jobs;
     if (table === "promotional_access") return promos;
     if (table === "platform_settings") return platformSettings;
     if (table === "interview_sessions") return sessions;
     if (table === "evaluations") return [{ id: "eval-1", status: "completed", processing_ms: 420 }];
-    if (table === "resumes") return [{ id: "res-1", user_id: USER_ID, file_name: "cv.pdf", created_at: "2026-12-30T00:00:00Z" }];
+    if (table === "resumes")
+      return [{ id: "res-1", user_id: USER_ID, file_name: "cv.pdf", created_at: "2026-12-30T00:00:00Z" }];
     if (table === "usage_counters") return [];
     if (table === "stripe_webhook_events") return [];
     if (table === "ai_usage_events") return [];
@@ -198,6 +200,10 @@ const makeChain = (table: string) => {
       return chain;
     },
     delete: () => chain,
+    is: (col: string, val: unknown) => {
+      filters.push({ col, val, op: "eq" });
+      return chain;
+    },
     eq: (col: string, val: unknown) => {
       filters.push({ col, val, op: "eq" });
       return chain;
@@ -315,6 +321,8 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
     questions = [
       {
         id: QUESTION_PUB_ID,
+        owner_user_id: null,
+        is_resume_question: false,
         category_id: CATEGORY_ID,
         title: "Design a URL Shortener",
         difficulty: "medium",
@@ -323,6 +331,8 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
       },
       {
         id: QUESTION_DRAFT_ID,
+        owner_user_id: null,
+        is_resume_question: false,
         category_id: CATEGORY_ID,
         title: "Design a Rate Limiter",
         difficulty: "hard",
@@ -367,17 +377,24 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
 
       const aal1Tok = signJwt(SUPER_ADMIN_ID, "owner@example.com", "aal1");
       expect(
-        (await fetch(`${baseUrl}/api/v1/admin/dashboard/overview`, { headers: { Authorization: `Bearer ${aal1Tok}` } }))
-          .status
+        (
+          await fetch(`${baseUrl}/api/v1/admin/dashboard/overview`, {
+            headers: { Authorization: `Bearer ${aal1Tok}` }
+          })
+        ).status
       ).toBe(403);
 
       const analystTok = signJwt(LIMITED_ADMIN_ID, "analyst@example.com", "aal2");
       expect(
-        (await fetch(`${baseUrl}/api/v1/admin/dashboard/overview`, { headers: { Authorization: `Bearer ${analystTok}` } }))
-          .status
+        (
+          await fetch(`${baseUrl}/api/v1/admin/dashboard/overview`, {
+            headers: { Authorization: `Bearer ${analystTok}` }
+          })
+        ).status
       ).toBe(200);
       expect(
-        (await fetch(`${baseUrl}/api/v1/admin/users`, { headers: { Authorization: `Bearer ${analystTok}` } })).status
+        (await fetch(`${baseUrl}/api/v1/admin/users`, { headers: { Authorization: `Bearer ${analystTok}` } }))
+          .status
       ).toBe(403);
       expect(
         (
@@ -402,7 +419,10 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
         await fetch(`${baseUrl}/api/v1/admin/dashboard/overview?range=7d`, {
           headers: { Authorization: `Bearer ${tok}` }
         })
-      ).json()) as { revenue: { available: boolean; reason: string }; ai: { available: boolean; reason: string } };
+      ).json()) as {
+        revenue: { available: boolean; reason: string };
+        ai: { available: boolean; reason: string };
+      };
       expect(dash.revenue.available).toBe(false);
       expect(dash.revenue.reason).toBe("migration_021_pending");
       expect(dash.ai.available).toBe(false);
@@ -459,7 +479,9 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
         body: JSON.stringify({ aiEmergencyStop: true, dailyAiBudgetUsd: 10, reason: "Spike investigation" })
       });
       expect(aiRes.status).toBe(200);
-      const aiJson = (await aiRes.json()) as { settings: { aiEmergencyStop: boolean; dailyAiBudgetUsd: number } };
+      const aiJson = (await aiRes.json()) as {
+        settings: { aiEmergencyStop: boolean; dailyAiBudgetUsd: number };
+      };
       expect(aiJson.settings.aiEmergencyStop).toBe(true);
       expect(aiJson.settings.dailyAiBudgetUsd).toBe(10);
 
@@ -479,11 +501,14 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
       });
       expect(badTransition.status).toBe(400);
 
-      const goodTransition = await fetch(`${baseUrl}/api/v1/admin/questions/${QUESTION_DRAFT_ID}/transition`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ toStatus: "published", reason: "Approved for launch" })
-      });
+      const goodTransition = await fetch(
+        `${baseUrl}/api/v1/admin/questions/${QUESTION_DRAFT_ID}/transition`,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ toStatus: "published", reason: "Approved for launch" })
+        }
+      );
       expect(goodTransition.status).toBe(200);
 
       // Interviews response is redacted (no raw transcripts)
@@ -519,8 +544,12 @@ describe("Stage 4 Admin Panel Operational Modules", () => {
   });
 
   it("estimates AI cost accurately for Gemini and OpenAI models", () => {
-    expect(estimateAiCostUsd({ model: "gemini-2.5-flash", inputTokens: 1000, outputTokens: 1000 })).toBeGreaterThan(0);
-    expect(estimateAiCostUsd({ model: "gpt-4o-mini", inputTokens: 1000, outputTokens: 1000 })).toBeGreaterThan(0);
+    expect(
+      estimateAiCostUsd({ model: "gemini-2.5-flash", inputTokens: 1000, outputTokens: 1000 })
+    ).toBeGreaterThan(0);
+    expect(
+      estimateAiCostUsd({ model: "gpt-4o-mini", inputTokens: 1000, outputTokens: 1000 })
+    ).toBeGreaterThan(0);
   });
 
   it("migrations 021, 022, and 023 enable RLS, revoke anon/authenticated grants, and guard invariants", () => {

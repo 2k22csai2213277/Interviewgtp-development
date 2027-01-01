@@ -72,7 +72,7 @@ export const createSession = asyncHandler(async (req, res) => {
   try {
     let questions: Awaited<ReturnType<typeof loadTopicQuestions>> = [];
     if (body.questionId) {
-      const { data: exactQuestion, error: exactError } = await getQuestionById(body.questionId);
+      const { data: exactQuestion, error: exactError } = await getQuestionById(body.questionId, user.id);
       if (exactError && exactError.code !== "PGRST116")
         throw new ApiError(500, "Failed to load selected question", exactError);
       if (exactQuestion) {

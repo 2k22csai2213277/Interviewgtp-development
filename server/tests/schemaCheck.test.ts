@@ -33,6 +33,7 @@ const state = vi.hoisted(() => ({
         { table_name: "profiles", column_name: "leaderboard_display_name" },
         { table_name: "questions", column_name: "edition_year" },
         { table_name: "questions", column_name: "owner_user_id" },
+        { table_name: "questions", column_name: "is_resume_question" },
         { table_name: "questions", column_name: "session_id" },
         { table_name: "stripe_events", column_name: "status" },
         { table_name: "usage_counters", column_name: "tokens_used" }
@@ -105,7 +106,8 @@ describe("B7 Supabase CLI config, startup schema self-check, and /ready verifica
   });
 
   it("reports missing tables/columns/RPCs without secrets and fails /ready + startup self-check when drifted", async () => {
-    const { verifySchemaRequirements, assertRequiredSchema } = await import("../src/services/supabase/schemaCheck");
+    const { verifySchemaRequirements, assertRequiredSchema } =
+      await import("../src/services/supabase/schemaCheck");
 
     const okResult = await verifySchemaRequirements();
     expect(okResult.ok).toBe(true);
@@ -138,7 +140,10 @@ describe("B7 Supabase CLI config, startup schema self-check, and /ready verifica
     try {
       const readyDrifted = await fetch(`http://127.0.0.1:${port}/ready`);
       expect(readyDrifted.status).toBe(503);
-      const body = (await readyDrifted.json()) as { ok: boolean; checks: { schema?: string; database: string } };
+      const body = (await readyDrifted.json()) as {
+        ok: boolean;
+        checks: { schema?: string; database: string };
+      };
       expect(body.ok).toBe(false);
       expect(body.checks.schema).toBe("error");
     } finally {
@@ -147,7 +152,8 @@ describe("B7 Supabase CLI config, startup schema self-check, and /ready verifica
   });
 
   it("detects missing migration 019 leaderboard privacy columns specifically", async () => {
-    const { verifySchemaRequirements, assertRequiredSchema } = await import("../src/services/supabase/schemaCheck");
+    const { verifySchemaRequirements, assertRequiredSchema } =
+      await import("../src/services/supabase/schemaCheck");
 
     state.rpcResult = {
       data: {
@@ -177,6 +183,7 @@ describe("B7 Supabase CLI config, startup schema self-check, and /ready verifica
           { table_name: "profiles", column_name: "spaced_repetition_last_notified_at" },
           { table_name: "questions", column_name: "edition_year" },
           { table_name: "questions", column_name: "owner_user_id" },
+          { table_name: "questions", column_name: "is_resume_question" },
           { table_name: "questions", column_name: "session_id" },
           { table_name: "stripe_events", column_name: "status" },
           { table_name: "usage_counters", column_name: "tokens_used" }

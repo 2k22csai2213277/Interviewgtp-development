@@ -163,9 +163,14 @@ export const findOwnedMockSessionQuestion = async (
 
   const query = supabase.from("session_questions").select("*, questions(*)").eq("session_id", sessionId);
 
-  return sessionQuestionId
+  const result = await (sessionQuestionId
     ? query.eq("id", sessionQuestionId).single()
-    : query.order("order_index", { ascending: false }).limit(1).single();
+    : query.order("order_index", { ascending: false }).limit(1).single());
+  const question = result.data?.questions as
+    { is_resume_question?: boolean; owner_user_id?: string } | undefined;
+  return question?.is_resume_question && question.owner_user_id !== userId
+    ? { ...result, data: null }
+    : result;
 };
 
 export const getOwnedSessionQuestionIds = async (sessionId: string, userId: string) => {

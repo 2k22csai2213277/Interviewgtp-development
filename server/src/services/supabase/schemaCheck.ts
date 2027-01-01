@@ -30,6 +30,7 @@ export const REQUIRED_COLUMNS: ReadonlyArray<{ table: string; column: string }> 
   { table: "profiles", column: "leaderboard_display_name" },
   { table: "questions", column: "edition_year" },
   { table: "questions", column: "owner_user_id" },
+  { table: "questions", column: "is_resume_question" },
   { table: "questions", column: "session_id" },
   { table: "stripe_events", column: "status" },
   { table: "usage_counters", column: "tokens_used" }

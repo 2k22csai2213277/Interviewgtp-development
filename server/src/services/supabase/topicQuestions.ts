@@ -252,7 +252,8 @@ export const loadResumeQuestions = async (
       .from("questions")
       .select("*, categories(name, slug, color, icon)")
       .in("id", questionIds)
-      .eq("is_published", true)
+      .eq("owner_user_id", userId)
+      .eq("is_resume_question", true)
       .limit(limit);
     if (difficulty) query = query.eq("difficulty", difficulty);
     const { data, error } = await query;
@@ -348,7 +349,10 @@ Return JSON with a questions array.`,
         hint: question.hint,
         model_answer_summary: question.expected_answer.slice(0, 240),
         is_premium: false,
-        is_published: true
+        owner_user_id: userId,
+        is_resume_question: true,
+        workflow_status: "draft",
+        is_published: false
       }))
     )
     .select("*, categories(name, slug, color, icon)");

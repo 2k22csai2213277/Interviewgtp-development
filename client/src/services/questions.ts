@@ -9,6 +9,7 @@ export interface QuestionListMeta {
 }
 
 export interface QuestionFilters {
+  scope?: "resume";
   section?: "coding" | "written";
   category?: string;
   difficulty?: Difficulty;
