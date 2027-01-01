@@ -29,6 +29,7 @@ interface MockStudioHeaderProps {
   strictness: MockStrictness;
   phase: MockPhase;
   remainingSeconds: number;
+  voiceName?: string;
   speaking?: boolean;
   muted: boolean;
   ending: boolean;
@@ -85,6 +86,7 @@ export const MockStudioHeader = (props: MockStudioHeaderProps) => {
                 <VoiceIcon className="h-3 w-3" aria-hidden="true" />
                 {voiceBadge.label}
               </span>
+              {props.voiceName && <span className="text-xs text-muted">{props.voiceName}</span>}
             </div>
             <p className="text-xs text-muted">
               {props.role} · {props.company} ·{" "}

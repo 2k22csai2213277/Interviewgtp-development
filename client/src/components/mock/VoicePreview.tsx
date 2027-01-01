@@ -1,5 +1,5 @@
 import { Volume2 } from "lucide-react";
-import type { VoiceStatus } from "../../lib/zaraVoice";
+import { voiceLabel, type VoiceStatus } from "../../lib/zaraVoice";
 
 export function VoicePreview(props: {
   voiceStatus: VoiceStatus;
@@ -11,9 +11,9 @@ export function VoicePreview(props: {
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span role="status">
           {props.voiceStatus === "ready"
-            ? "Bella voice ready"
+            ? voiceLabel + " ready"
             : props.voiceStatus === "loading"
-              ? "Preparing Bella voice..."
+              ? "Preparing Luna voice..."
               : "Browser voice"}
         </span>
         <button

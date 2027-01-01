@@ -75,6 +75,7 @@ export default function MockInterview() {
       phase={mock.phase}
       remainingSeconds={mock.remainingSeconds}
       speaking={mock.speaking}
+      voiceName={mock.voiceName}
       muted={mock.muted}
       isFullscreen={mock.isFullscreen}
       onToggleMute={() => mock.setMuted(!mock.muted)}

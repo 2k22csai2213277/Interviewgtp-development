@@ -20,6 +20,7 @@ interface MockStudioProps {
   strictness: MockStrictness;
   phase: MockPhase;
   remainingSeconds: number;
+  voiceName?: string;
   speaking?: boolean;
   muted: boolean;
   isFullscreen?: boolean;
@@ -73,6 +74,7 @@ export const MockStudio = (props: MockStudioProps) => {
           strictness={props.strictness}
           phase={props.phase}
           remainingSeconds={props.remainingSeconds}
+          voiceName={props.voiceName}
           speaking={props.speaking}
           muted={props.muted}
           ending={props.ending}

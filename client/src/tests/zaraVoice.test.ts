@@ -74,6 +74,15 @@ describe("Zara neural playback", () => {
     expect(done).toHaveBeenCalledOnce();
     voice.dispose();
   });
+  it("uses the neural voice if it becomes ready during the greeting", () => {
+    const { ready, play, worker, fallback, voice } = setup();
+    play();
+    vi.advanceTimersByTime(1000);
+    ready();
+    expect(worker.postMessage).toHaveBeenCalledWith({ run: 0, text: "Can you explain your approach?" });
+    expect(fallback).not.toHaveBeenCalled();
+    voice.dispose();
+  });
   it("drops stale inference and cancels scheduled audio on interruption", () => {
     const { ready, play, nodes, audio, voice, fallback } = setup();
     ready();
@@ -90,6 +99,7 @@ describe("Zara neural playback", () => {
   it("uses browser speech while loading and resumes only unplayed text after a stall", () => {
     const { ready, play, nodes, audio, voice, fallback, status, worker } = setup();
     play();
+    vi.advanceTimersByTime(2500);
     expect(fallback).toHaveBeenCalledWith(["Can you explain your approach?", "Two."]);
     fallback.mockClear();
     ready();
@@ -111,6 +121,7 @@ it("defers dashboard voice downloads, skips Data Saver and reuses an in-flight p
     "Worker",
     class {
       terminate = vi.fn();
+      postMessage = vi.fn();
       constructor(public url: string) {
         workers.push(this);
       }
@@ -133,9 +144,10 @@ it("defers dashboard voice downloads, skips Data Saver and reuses an in-flight p
   expect(workers).toHaveLength(0);
   vi.advanceTimersByTime(2000);
   const voice = new ZaraVoice(vi.fn());
-  expect(workers.map((w) => w.url)).toEqual(["/kitten/zara.worker.js?preload"]);
+  expect(workers.map((w) => w.url)).toEqual(["/kitten/zara.worker.js?v=luna15&preload"]);
   workers[0].onmessage?.();
   await vi.advanceTimersByTimeAsync(0);
   expect(workers[0].terminate).toHaveBeenCalledOnce();
-  expect(workers[1].url).toBe("/kitten/zara.worker.js");
+  expect(workers[1].url).toBe("/kitten/zara.worker.js?v=luna15");
+  voice.dispose();
 });

@@ -1,4 +1,4 @@
-import { ZaraVoice, type VoiceStatus } from "../lib/zaraVoice";
+import { ZaraVoice, voiceLabel, type VoiceStatus } from "../lib/zaraVoice";
 import { useCallback, useRef, useEffect, useState } from "react";
 
 const stopSpeech = () => {
@@ -70,6 +70,7 @@ export const useZaraSpeech = () => {
   const run = useRef(0);
   const silent = useRef(muted);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("loading");
+  const [usingBrowser, setUsingBrowser] = useState(false);
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
@@ -105,17 +106,19 @@ export const useZaraSpeech = () => {
       const done = () => {
         if (run.current === id) setSpeaking(false);
       };
+      setUsingBrowser(false);
       setSpeaking(true);
       voice.current.play(
         chunks,
         (remaining) => {
+          setUsingBrowser(true);
           if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return done();
           const next = () => {
             if (id !== run.current) return;
             const sentence = remaining.shift();
             if (!sentence) return done();
             const utterance = new SpeechSynthesisUtterance(sentence);
-            utterance.rate = 0.9;
+            utterance.rate = 1.5;
             utterance.pitch = 1.02;
             utterance.voice = preferredVoice();
             utterance.onend = () => window.setTimeout(next, 120);
@@ -140,6 +143,12 @@ export const useZaraSpeech = () => {
       stopZaraSpeech,
       speaking,
       voiceStatus,
+      voiceName:
+        (speaking && usingBrowser) || voiceStatus === "browser"
+          ? "Browser voice"
+          : voiceStatus === "ready"
+            ? voiceLabel
+            : "Loading Luna...",
       previewVoice: () => {
         if (speaking) return stopZaraSpeech();
         unlockVoice();

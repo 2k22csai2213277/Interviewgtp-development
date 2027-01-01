@@ -5,7 +5,8 @@ type Reply =
   | { type: "error"; run?: number }
   | { type: "audio"; run: number; samples: Float32Array; sampleRate: number };
 
-const workerUrl = "/kitten/zara.worker.js";
+export const voiceLabel = "Luna 1.5\u00d7";
+const workerUrl = "/kitten/zara.worker.js?v=luna15";
 const connection = () =>
   (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
 const supported = () => window.Worker && window.AudioContext && !connection()?.saveData;
@@ -23,7 +24,7 @@ export function scheduleVoiceDownload() {
     )
       return;
     download = new Promise<void>((resolve) => {
-      const worker = new Worker(workerUrl + "?preload");
+      const worker = new Worker(workerUrl + "&preload");
       const finish = () => {
         clearTimeout(timeout);
         worker.terminate();
@@ -56,9 +57,12 @@ export class ZaraVoice {
   private onFailure?: () => void;
 
   private disposed = false;
+  private loading = true;
+  private resumePending?: () => void;
 
   constructor(private status: (state: VoiceStatus) => void) {
     if (!supported()) {
+      this.loading = false;
       status("browser");
       return;
     }
@@ -77,7 +81,9 @@ export class ZaraVoice {
         if (data.type === "ready") {
           clearTimeout(this.startup);
           this.ready = true;
+          this.loading = false;
           this.status("ready");
+          this.resumePending?.();
         } else if (data.type === "error") {
           if (data.run === undefined || data.run === this.run) this.fail();
         } else if (data.run === this.run) {
@@ -112,13 +118,26 @@ export class ZaraVoice {
     this.worker?.terminate();
     this.worker = undefined;
     this.ready = false;
+    this.loading = false;
     this.status("browser");
+    this.resumePending?.();
     this.onFailure?.();
     this.onFailure = undefined;
   };
 
   play(chunks: string[], fallback: (remaining: string[]) => void, done: () => void) {
     const ctx = this.context;
+    if (ctx && this.loading) {
+      // A greeting can arrive before a cached model finishes initializing.
+      this.resumePending = () => {
+        this.resumePending = undefined;
+        clearTimeout(this.deadline);
+        if (this.ready) this.play(chunks, fallback, done);
+        else fallback(chunks);
+      };
+      this.deadline = window.setTimeout(this.resumePending, 2500);
+      return;
+    }
     if (!this.ready || !ctx || ctx.state !== "running") return fallback(chunks);
     // Very short greetings otherwise end before the next sentence can be synthesized.
     if (chunks.length > 1 && chunks[0].length < 22 && chunks[1].length < 90) {
@@ -177,6 +196,7 @@ export class ZaraVoice {
 
   stop = () => {
     this.run++;
+    this.resumePending = undefined;
     clearTimeout(this.deadline);
     this.onAudio = undefined;
     this.onFailure = undefined;

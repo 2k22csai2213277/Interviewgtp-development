@@ -4,8 +4,8 @@ const base = new URL("./v08/", self.location.href).href;
 const { KittenTTS, CEPhonemizer } = KittenTTSWeb;
 const config = {
   model: "nano-int8",
-  defaultVoice: "bella",
-  speed: 1.3,
+  defaultVoice: "luna",
+  speed: 1.5,
   analytics: false,
   storageDirectory: "interviewgpt-kitten-v08",
   modelBaseURL: base.slice(0, -1),
@@ -62,7 +62,11 @@ if (new URL(self.location.href).searchParams.has("preload")) {
         const tts = await engine;
         const { text } = data;
         if (current !== data.run) return;
-        const { samples, sampleRate } = await tts.generate(text);
+        const { samples, sampleRate, voice } = await tts.generate(text, {
+          voice: config.defaultVoice,
+          speed: config.speed
+        });
+        if (voice !== config.defaultVoice || sampleRate !== 24000) throw new Error("Unexpected voice output");
         if (current !== data.run) return;
         self.postMessage({ type: "audio", run: data.run, samples, sampleRate }, [samples.buffer]);
       })
