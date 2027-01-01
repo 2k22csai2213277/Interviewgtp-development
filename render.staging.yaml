@@ -7,7 +7,7 @@ services:
     name: interviewgtp-development-2
     runtime: node
     rootDir: server
-    plan: starter
+    plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm run start
     healthCheckPath: /health

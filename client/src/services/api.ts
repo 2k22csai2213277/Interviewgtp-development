@@ -1,4 +1,5 @@
 import axios from "axios";
+import { wakeRender } from "./renderWake";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/authStore";
@@ -7,6 +8,7 @@ declare module "axios" {
   export interface AxiosRequestConfig {
     showToast?: boolean;
     _retriedAuth?: boolean;
+    _retriedWake?: boolean;
   }
 }
 
@@ -60,6 +62,20 @@ api.interceptors.response.use(
     const config = error.config as
       (typeof error.config & { _retriedAuth?: boolean; showToast?: boolean }) | undefined;
     const status = error.response?.status as number | undefined;
+
+    if (
+      config?.method === "get" &&
+      !config._retriedWake &&
+      ([502, 503, 504].includes(status ?? 0) ||
+        error.code === "ERR_NETWORK" ||
+        error.code === "ECONNABORTED") &&
+      !config.signal?.aborted &&
+      (await wakeRender(config.baseURL ?? "")) &&
+      !config.signal?.aborted
+    ) {
+      config._retriedWake = true;
+      return api.request(config);
+    }
 
     if (status === 401 && config && !config._retriedAuth) {
       config._retriedAuth = true;

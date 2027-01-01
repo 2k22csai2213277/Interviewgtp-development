@@ -6,9 +6,11 @@ import { Toaster } from "react-hot-toast";
 import App from "./App";
 import { AppErrorBoundary } from "./components/ui/AppErrorBoundary";
 import { initSentry } from "./lib/sentry";
+import { wakeRender } from "./services/renderWake";
 import "./index.css";
 
 initSentry();
+void wakeRender(import.meta.env.VITE_API_URL ?? "");
 
 const queryClient = new QueryClient({
   defaultOptions: {
