@@ -21,6 +21,18 @@ import voiceRoutes from "./routes/voice";
 import mockRoutes from "./routes/mock";
 import codeRoutes from "./routes/code";
 import stripeRoutes, { stripeWebhook } from "./routes/stripe";
+import adminSecurityRoutes from "./routes/admin/security";
+import adminAuditLogRoutes from "./routes/admin/auditLogs";
+import adminDashboardRoutes from "./routes/admin/dashboard";
+import adminUsersRoutes from "./routes/admin/users";
+import adminSubscriptionsRoutes from "./routes/admin/subscriptions";
+import adminPaymentsRoutes from "./routes/admin/payments";
+import adminAiRoutes from "./routes/admin/ai";
+import adminFeaturesRoutes from "./routes/admin/features";
+import adminQuestionsRoutes from "./routes/admin/questions";
+import adminInterviewsRoutes from "./routes/admin/interviews";
+import adminLeaderboardRoutes from "./routes/admin/leaderboard";
+import adminSystemRoutes from "./routes/admin/system";
 import { supabase } from "./services/supabase/client";
 import { verifySchemaRequirements } from "./services/supabase/schemaCheck";
 import { pingRedis } from "./services/redis/cache";
@@ -185,6 +197,21 @@ export const createApp = () => {
   });
 
   const v1Router = createApiV1Router();
+  const adminRouter = Router();
+  adminRouter.use("/security", express.json({ limit: "32kb" }), adminSecurityRoutes);
+  adminRouter.use("/audit-logs", express.json({ limit: "16kb" }), adminAuditLogRoutes);
+  adminRouter.use("/dashboard", express.json({ limit: "16kb" }), adminDashboardRoutes);
+  adminRouter.use("/users", express.json({ limit: "32kb" }), adminUsersRoutes);
+  adminRouter.use("/subscriptions", express.json({ limit: "32kb" }), adminSubscriptionsRoutes);
+  adminRouter.use("/payments", express.json({ limit: "16kb" }), adminPaymentsRoutes);
+  adminRouter.use("/ai", express.json({ limit: "32kb" }), adminAiRoutes);
+  adminRouter.use("/features", express.json({ limit: "32kb" }), adminFeaturesRoutes);
+  adminRouter.use("/questions", express.json({ limit: "64kb" }), adminQuestionsRoutes);
+  adminRouter.use("/interviews", express.json({ limit: "16kb" }), adminInterviewsRoutes);
+  adminRouter.use("/leaderboard", express.json({ limit: "32kb" }), adminLeaderboardRoutes);
+  adminRouter.use("/system", express.json({ limit: "16kb" }), adminSystemRoutes);
+
+  app.use("/api/v1/admin", globalApiLimiter, adminRouter);
   app.use("/api/v1", globalApiLimiter, v1Router);
   app.use("/api", globalApiLimiter, v1Router);
 

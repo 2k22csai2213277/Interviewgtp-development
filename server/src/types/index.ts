@@ -44,10 +44,26 @@ export interface Profile {
   experience_level: "fresher" | "junior" | "mid" | "senior" | null;
   timezone?: string | null;
   deletion_requested_at?: string | null;
+  account_status?: "active" | "suspended" | "restricted" | null;
+  account_status_reason?: string | null;
+  account_status_updated_at?: string | null;
+  last_seen_at?: string | null;
   mock_report_emails_enabled: boolean;
   spaced_repetition_reminders_enabled?: boolean;
   leaderboard_opt_in?: boolean;
   leaderboard_display_name?: string | null;
+}
+
+export interface AdminContext {
+  userId: string;
+  email: string;
+  roleId: string;
+  roleName: string;
+  permissions: string[];
+  isActive: boolean;
+  requireMfa: boolean;
+  aal: string | null;
+  mfaVerified: boolean;
 }
 
 export interface AuthUser {

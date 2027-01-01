@@ -1,6 +1,7 @@
 import { ApiError } from "../middleware/errorHandler";
 import { supabase } from "./supabase/client";
 import { formatDateInTimeZone } from "../lib/timezone";
+import { getPlatformSettings, type PlanEntitlementLimits } from "./admin/platformSettings";
 import type { AuthUser, Profile } from "../types";
 
 export const PLAN_ENTITLEMENTS = {
@@ -30,6 +31,77 @@ export const getEntitlementsForPlan = (plan?: string | null) => {
   if (plan === "pro") return PLAN_ENTITLEMENTS.pro;
   if (plan === "enterprise") return PLAN_ENTITLEMENTS.enterprise;
   return PLAN_ENTITLEMENTS.free;
+};
+
+/**
+ * Single authoritative runtime entitlement resolver:
+ * 1. Base plan from profiles.plan (Stripe-verified paid billing)
+ * 2. Active promotional_access grant (separate table, never mutates Stripe columns)
+ * 3. Platform-wide limits from platform_settings (fallback: PLAN_ENTITLEMENTS)
+ * 4. Active user_quota_overrides (per-metric)
+ */
+export const resolveEffectiveEntitlements = async (
+  user: Pick<AuthUser, "id" | "profile">
+): Promise<{ effectivePlan: PlanTier; entitlements: PlanEntitlementLimits; hasPromo: boolean }> => {
+  let effectivePlan: PlanTier =
+    user.profile.plan === "enterprise" ? "enterprise" : user.profile.plan === "pro" ? "pro" : "free";
+  let hasPromo = false;
+
+  const settings = await getPlatformSettings();
+  const nowIso = new Date().toISOString();
+
+  try {
+    const promoRes = await supabase
+      .from("promotional_access")
+      .select("granted_plan, expires_at, status")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .gt("expires_at", nowIso)
+      .order("expires_at", { ascending: false })
+      .limit(1);
+
+    const promo = Array.isArray(promoRes.data)
+      ? (promoRes.data[0] as { granted_plan?: string } | undefined)
+      : undefined;
+    if (promo?.granted_plan === "enterprise") {
+      effectivePlan = "enterprise";
+      hasPromo = true;
+    } else if (promo?.granted_plan === "pro" && effectivePlan === "free") {
+      effectivePlan = "pro";
+      hasPromo = true;
+    }
+  } catch {
+    // Gracefully fall back if migration 021 is not yet applied.
+  }
+
+  const base: PlanEntitlementLimits =
+    effectivePlan === "enterprise"
+      ? { ...PLAN_ENTITLEMENTS.enterprise }
+      : effectivePlan === "pro"
+        ? { ...settings.planLimitsPro }
+        : { ...settings.planLimitsFree };
+
+  try {
+    const ovRes = await supabase
+      .from("user_quota_overrides")
+      .select("metric, limit_value, expires_at")
+      .eq("user_id", user.id);
+
+    for (const row of (ovRes.data ?? []) as Array<{
+      metric: string;
+      limit_value: number;
+      expires_at: string | null;
+    }>) {
+      if (row.expires_at && row.expires_at <= nowIso) continue;
+      if (row.metric === "evaluations_daily") base.evaluationsPerDay = row.limit_value;
+      if (row.metric === "mock_sessions_monthly") base.mocksPerMonth = row.limit_value;
+      if (row.metric === "max_resumes") base.maxResumes = row.limit_value;
+    }
+  } catch {
+    // Gracefully fall back if migration 021 is not yet applied.
+  }
+
+  return { effectivePlan, entitlements: base, hasPromo };
 };
 
 // Quotas and token billing periods always roll over in UTC so client-controlled
@@ -74,9 +146,9 @@ const consumeQuota = async (
 };
 
 export const consumeEvaluationQuota = async (user: Pick<AuthUser, "id" | "profile">) => {
-  const entitlements = getEntitlementsForPlan(user.profile.plan);
+  const { entitlements, effectivePlan } = await resolveEffectiveEntitlements(user);
   await consumeQuota(
-    user,
+    { id: user.id, profile: { ...user.profile, plan: effectivePlan } },
     "evaluations_daily",
     dailyPeriodKey("UTC"),
     entitlements.evaluationsPerDay,
@@ -98,9 +170,9 @@ export const refundEvaluationQuota = async (user: Pick<AuthUser, "id" | "profile
 };
 
 export const consumeMockSessionQuota = async (user: Pick<AuthUser, "id" | "profile">) => {
-  const entitlements = getEntitlementsForPlan(user.profile.plan);
+  const { entitlements, effectivePlan } = await resolveEffectiveEntitlements(user);
   await consumeQuota(
-    user,
+    { id: user.id, profile: { ...user.profile, plan: effectivePlan } },
     "mock_sessions_monthly",
     monthlyPeriodKey("UTC"),
     entitlements.mocksPerMonth,
@@ -122,7 +194,7 @@ export const refundMockSessionQuota = async (user: Pick<AuthUser, "id" | "profil
 };
 
 export const assertResumeUploadAllowed = async (user: Pick<AuthUser, "id" | "profile">) => {
-  const entitlements = getEntitlementsForPlan(user.profile.plan);
+  const { entitlements, effectivePlan } = await resolveEffectiveEntitlements(user);
   const { count, error } = await supabase
     .from("resumes")
     .select("id", { count: "exact", head: true })
@@ -133,10 +205,9 @@ export const assertResumeUploadAllowed = async (user: Pick<AuthUser, "id" | "pro
   }
 
   if ((count ?? 0) >= entitlements.maxResumes) {
-    const plan = user.profile.plan ?? "free";
     throw new ApiError(
-      quotaStatusCode(plan),
-      plan === "free"
+      quotaStatusCode(effectivePlan),
+      effectivePlan === "free"
         ? `Free plan resume limit (${entitlements.maxResumes}) reached. Delete an existing resume or upgrade to Pro.`
         : `Resume storage limit (${entitlements.maxResumes}) reached. Delete an unused resume to upload another.`
     );

@@ -216,15 +216,22 @@ describe("auth & JWT hardening", () => {
     }
   });
 
-  it("enforces min 10-char password & common-password denylist and returns generic error bodies", async () => {
+  it("enforces min 12-char complex password & common-password denylist and returns generic error bodies", async () => {
     const { server, baseUrl } = startAuthApp();
     try {
       const shortPw = await fetch(`${baseUrl}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "a@example.com", password: "12345678", fullName: "Test User" })
+        body: JSON.stringify({ email: "a@example.com", password: "Abc12345!", fullName: "Test User" })
       });
       expect(shortPw.status).toBe(400);
+
+      const lowComplexityPw = await fetch(`${baseUrl}/api/auth/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "a@example.com", password: "lowercaseonly123", fullName: "Test User" })
+      });
+      expect(lowComplexityPw.status).toBe(400);
 
       const commonPw = await fetch(`${baseUrl}/api/auth/signup`, {
         method: "POST",

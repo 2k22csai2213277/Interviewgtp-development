@@ -12,6 +12,10 @@ const loadEnvironmentFile = () => {
     dotenv.config({ path: path.resolve(process.cwd(), ".env.staging") });
     return;
   }
+  // Never load local .env (which may contain live prod/Redis credentials) during unit tests.
+  if (process.env.NODE_ENV === "test" || process.env.VITEST === "true") {
+    return;
+  }
   dotenv.config();
 };
 

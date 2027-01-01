@@ -8,6 +8,7 @@ import { ConsentBanner } from "./components/layout/ConsentBanner";
 import { useAuthStore } from "./store/authStore";
 import { useThemeStore } from "./store/themeStore";
 import { clearLastActive, getLastActiveAt, isSessionTimedOut, recordLastActive } from "./lib/sessionTimeout";
+import { consumePostAuthRedirect } from "./lib/authRedirect";
 import { AUTH_STORAGE_KEY, supabase } from "./lib/supabase";
 import { api } from "./services/api";
 import type { Profile } from "./types";
@@ -36,6 +37,25 @@ const Pricing = lazy(() => import("./pages/Pricing"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Refund = lazy(() => import("./pages/Refund"));
+const AdminGuard = lazy(() =>
+  import("./components/admin/AdminGuard").then((m) => ({ default: m.AdminGuard }))
+);
+const AdminShellLayout = lazy(() =>
+  import("./components/admin/AdminShellLayout").then((m) => ({ default: m.AdminShellLayout }))
+);
+const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
+const AdminSecurity = lazy(() => import("./pages/admin/AdminSecurity"));
+const AdminAuditLogs = lazy(() => import("./pages/admin/AdminAuditLogs"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminUsers = lazy(() => import("./pages/admin/AdminUsers"));
+const AdminSubscriptions = lazy(() => import("./pages/admin/AdminSubscriptions"));
+const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
+const AdminAi = lazy(() => import("./pages/admin/AdminAi"));
+const AdminFeatures = lazy(() => import("./pages/admin/AdminFeatures"));
+const AdminQuestions = lazy(() => import("./pages/admin/AdminQuestions"));
+const AdminInterviews = lazy(() => import("./pages/admin/AdminInterviews"));
+const AdminLeaderboard = lazy(() => import("./pages/admin/AdminLeaderboard"));
+const AdminSystemHealth = lazy(() => import("./pages/admin/AdminSystemHealth"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const RouteFallback = () => (
@@ -67,7 +87,7 @@ const RedirectIfAuthenticated = ({ children, ready }: { children: ReactNode; rea
   const location = useLocation();
   const session = useAuthStore((state) => state.session);
   if (ready && session?.access_token && !hasAuthCallbackParams(location.search)) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={consumePostAuthRedirect("/dashboard")} replace />;
   }
   return <>{children}</>;
 };
@@ -427,6 +447,136 @@ export default function App() {
               <AppShell ready={authReady}>
                 <Settings />
               </AppShell>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminOverview />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminDashboard />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminUsers />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/subscriptions"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminSubscriptions />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/payments"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminPayments />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/ai"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminAi />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/features"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminFeatures />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/questions"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminQuestions />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/interviews"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminInterviews />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/leaderboard"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminLeaderboard />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/system-health"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminSystemHealth />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/security"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminSecurity />
+                </AdminShellLayout>
+              </AdminGuard>
+            }
+          />
+          <Route
+            path="/admin/audit-logs"
+            element={
+              <AdminGuard ready={authReady}>
+                <AdminShellLayout>
+                  <AdminAuditLogs />
+                </AdminShellLayout>
+              </AdminGuard>
             }
           />
           <Route path="*" element={<NotFound />} />

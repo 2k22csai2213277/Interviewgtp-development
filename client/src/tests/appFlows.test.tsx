@@ -202,7 +202,7 @@ describe("Phase 3.8: End-to-end frontend flows with MSW", () => {
     expect(await screen.findByText("Dashboard Route")).toBeInTheDocument();
   });
 
-  it("handles Signup validation for short passwords before calling Supabase", async () => {
+  it("handles Signup validation for short and low-complexity passwords before calling Supabase", async () => {
     const Signup = (await import("../pages/Signup")).default;
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -216,10 +216,15 @@ describe("Phase 3.8: End-to-end frontend flows with MSW", () => {
 
     fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: "Alex Rivera" } });
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: "alex@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "short" } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "Abc12345!" } });
     fireEvent.click(screen.getByRole("button", { name: /create free account/i }));
 
-    expect(await screen.findByText(/at least 10 characters/i)).toBeInTheDocument();
+    expect(await screen.findByText(/at least 12 characters/i)).toBeInTheDocument();
+    expect(signUpMock).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "lowercaseonly123" } });
+    fireEvent.click(screen.getByRole("button", { name: /create free account/i }));
+    expect(await screen.findByText(/uppercase, lowercase, number, and symbol/i)).toBeInTheDocument();
     expect(signUpMock).not.toHaveBeenCalled();
   });
 

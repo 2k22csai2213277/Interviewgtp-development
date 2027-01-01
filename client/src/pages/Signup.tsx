@@ -12,10 +12,20 @@ import { PageWrapper } from "../components/layout/PageWrapper";
 import { useAuth } from "../hooks/useAuth";
 import { supabase } from "../lib/supabase";
 
+const PASSWORD_POLICY_MESSAGE =
+  "Password must be at least 12 characters and include uppercase, lowercase, number, and symbol";
+
 const schema = z.object({
   fullName: z.string().min(2, "Enter your name"),
   email: z.string().email("Enter a valid email"),
-  password: z.string().min(10, "Password must be at least 10 characters")
+  password: z
+    .string()
+    .min(12, PASSWORD_POLICY_MESSAGE)
+    .max(128, "Password must be at most 128 characters")
+    .refine(
+      (val) => /[a-z]/.test(val) && /[A-Z]/.test(val) && /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val),
+      PASSWORD_POLICY_MESSAGE
+    )
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -124,7 +134,7 @@ export default function Signup() {
               label="Password"
               type="password"
               autoComplete="new-password"
-              placeholder="At least 10 characters"
+              placeholder="At least 12 characters"
               className="h-[46px]"
               {...form.register("password")}
               error={form.formState.errors.password?.message}

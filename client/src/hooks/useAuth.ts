@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { api } from "../services/api";
 import { supabase } from "../lib/supabase";
 import { clearAllAnswerDrafts, clearAllVoiceDrafts } from "../lib/answerDrafts";
+import { consumePostAuthRedirect } from "../lib/authRedirect";
 import { clearLastActive, recordLastActive } from "../lib/sessionTimeout";
 import { useAuthStore } from "../store/authStore";
 import type { Profile } from "../types";
@@ -56,7 +57,7 @@ export const useAuth = () => {
     setFirstTime(firstTime);
     void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
     toast.success(firstTime ? "Welcome to InterviewGPT" : "Signed in");
-    void navigate("/dashboard", { replace: true });
+    void navigate(consumePostAuthRedirect("/dashboard"), { replace: true });
   };
 
   const loginMutation = useMutation({

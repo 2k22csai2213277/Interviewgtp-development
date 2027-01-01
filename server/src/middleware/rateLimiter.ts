@@ -222,3 +222,24 @@ export const timezoneChangeLimiter = createUserLimiter({
   limit: 3,
   message: "Too many timezone updates. You can change your timezone up to 3 times per day."
 });
+
+export const adminReadLimiter = createUserLimiter({
+  prefix: "rl:admin:read:",
+  windowMs: 60_000,
+  limit: 60,
+  message: "Too many admin read requests. Slow down and try again shortly."
+});
+
+export const adminMutationLimiter = createUserLimiter({
+  prefix: "rl:admin:write:",
+  windowMs: 60_000,
+  limit: 20,
+  message: "Too many admin changes. Wait a minute before retrying."
+});
+
+export const adminExportLimiter = createUserLimiter({
+  prefix: "rl:admin:export:",
+  windowMs: 60 * 60_000,
+  limit: 5,
+  message: "Admin export limit reached. Try again in an hour."
+});

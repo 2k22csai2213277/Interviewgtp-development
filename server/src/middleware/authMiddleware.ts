@@ -465,6 +465,9 @@ export const authMiddleware: RequestHandler = async (req, _res, next) => {
     }
     const cached = defaultAuthState.getCachedUser(token);
     if (cached) {
+      if (cached.profile.account_status === "suspended" && !/\/logout\/?$/.test(req.path)) {
+        throw new ApiError(403, "Account suspended", { code: "ACCOUNT_SUSPENDED" });
+      }
       req.user = cached;
       return next();
     }
@@ -477,7 +480,11 @@ export const authMiddleware: RequestHandler = async (req, _res, next) => {
       inflightAuth.set(cacheKey, pending);
     }
 
-    req.user = await pending;
+    const resolved = await pending;
+    if (resolved.profile.account_status === "suspended" && !/\/logout\/?$/.test(req.path)) {
+      throw new ApiError(403, "Account suspended", { code: "ACCOUNT_SUSPENDED" });
+    }
+    req.user = resolved;
     next();
   } catch (error) {
     next(error);

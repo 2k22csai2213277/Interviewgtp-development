@@ -304,6 +304,61 @@ const updateProfileByCustomer = async (
   invalidateAuthCache(undefined, String(profile.id));
 };
 
+const recordStripeTransactionMirror = async (input: {
+  eventId: string;
+  objectId: string;
+  customerId?: string | null;
+  subscriptionId?: string | null;
+  userId?: string | null;
+  eventType: string;
+  amountMinor?: number;
+  currency?: string | null;
+  status: "paid" | "failed" | "refunded" | "partially_refunded" | "disputed" | "pending";
+  refundedMinor?: number;
+  disputeStatus?: string | null;
+  eventCreated?: number | null;
+}) => {
+  try {
+    let resolvedUserId = input.userId ?? null;
+    if (!resolvedUserId && input.customerId) {
+      const { data } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("stripe_customer_id", input.customerId)
+        .maybeSingle();
+      resolvedUserId = (data as { id?: string } | null)?.id ?? null;
+    }
+
+    const occurredAt =
+      typeof input.eventCreated === "number" && input.eventCreated > 0
+        ? new Date(input.eventCreated * 1000).toISOString()
+        : new Date().toISOString();
+
+    const { error } = await supabase.from("stripe_transactions_mirror").upsert(
+      {
+        stripe_event_id: input.eventId,
+        stripe_object_id: input.objectId,
+        stripe_customer_id: input.customerId ?? null,
+        stripe_subscription_id: input.subscriptionId ?? null,
+        user_id: resolvedUserId,
+        event_type: input.eventType,
+        amount_minor: Math.max(0, Math.floor(input.amountMinor ?? 0)),
+        currency: (input.currency ?? "inr").toLowerCase(),
+        status: input.status,
+        refunded_minor: Math.max(0, Math.floor(input.refundedMinor ?? 0)),
+        dispute_status: input.disputeStatus ?? null,
+        occurred_at: occurredAt
+      },
+      { onConflict: "stripe_event_id", ignoreDuplicates: true }
+    );
+    if (error && !/does not exist|PGRST205/i.test(error.message)) {
+      logger.warn({ err: error.message, eventId: input.eventId }, "Failed to mirror Stripe transaction");
+    }
+  } catch {
+    // Mirror ledger is best-effort and must never disrupt verified webhook processing.
+  }
+};
+
 const claimStripeEvent = async (event: Stripe.Event): Promise<"claimed" | "duplicate"> => {
   const nowIso = new Date().toISOString();
   const { error: insertError } = await supabase
@@ -461,6 +516,17 @@ export const stripeWebhook = [
             { plan: "pro", billing_past_due: true },
             { subscriptionId, eventCreated }
           );
+          await recordStripeTransactionMirror({
+            eventId: event.id,
+            objectId: invoice.id ?? event.id,
+            customerId,
+            subscriptionId,
+            eventType: event.type,
+            amountMinor: invoice.amount_due ?? 0,
+            currency: invoice.currency,
+            status: "failed",
+            eventCreated
+          });
         }
       }
 
@@ -477,6 +543,17 @@ export const stripeWebhook = [
             { plan: "pro", billing_past_due: false },
             { subscriptionId, eventCreated }
           );
+          await recordStripeTransactionMirror({
+            eventId: event.id,
+            objectId: invoice.id ?? event.id,
+            customerId,
+            subscriptionId,
+            eventType: event.type,
+            amountMinor: invoice.amount_paid ?? 0,
+            currency: invoice.currency,
+            status: "paid",
+            eventCreated
+          });
         }
       }
 
@@ -504,6 +581,17 @@ export const stripeWebhook = [
             "Partial Stripe refund received; keeping current subscription status"
           );
         }
+        await recordStripeTransactionMirror({
+          eventId: event.id,
+          objectId: charge.id ?? event.id,
+          customerId,
+          eventType: event.type,
+          amountMinor: charge.amount ?? 0,
+          refundedMinor: charge.amount_refunded ?? 0,
+          currency: charge.currency,
+          status: isFullRefund ? "refunded" : "partially_refunded",
+          eventCreated
+        });
       }
 
       if (event.type === "charge.dispute.created") {
@@ -526,6 +614,17 @@ export const stripeWebhook = [
             { eventCreated }
           );
         }
+        await recordStripeTransactionMirror({
+          eventId: event.id,
+          objectId: dispute.id ?? event.id,
+          customerId,
+          eventType: event.type,
+          amountMinor: dispute.amount ?? 0,
+          currency: dispute.currency,
+          status: "disputed",
+          disputeStatus: dispute.status ?? "needs_response",
+          eventCreated
+        });
       }
 
       const { error: doneErr } = await supabase

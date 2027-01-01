@@ -1,6 +1,8 @@
 import { config } from "../../config";
 import { recordAiCall } from "../../lib/metrics";
 import { CircuitBreaker, withRetry } from "../../lib/resilience";
+import { recordAiUsageEvent } from "../admin/aiTelemetry";
+import { getPlatformSettings } from "../admin/platformSettings";
 
 interface GeminiPart {
   text?: string;
@@ -108,6 +110,16 @@ const callGeminiInternal = async (
     throw new Error("Gemini is not configured. Set GEMINI_API_KEY.");
   }
 
+  if (config.nodeEnv !== "test") {
+    const platform = await getPlatformSettings();
+    if (platform.aiEmergencyStop) {
+      throw new Error("AI processing is temporarily paused by administrator emergency stop.");
+    }
+    if (!platform.geminiEnabled) {
+      throw new Error("Gemini provider is disabled by administrator settings.");
+    }
+  }
+
   const targetModel = input.model ?? config.geminiModel;
   const startedAt = Date.now();
 
@@ -166,20 +178,43 @@ const callGeminiInternal = async (
         }
       )
     );
+    const durationMs = Date.now() - startedAt;
     recordAiCall({
       provider: "gemini",
       status: "ok",
-      durationMs: Date.now() - startedAt,
+      durationMs,
       totalTokens: result.totalTokens
     });
+    if (config.nodeEnv !== "test") {
+      void recordAiUsageEvent({
+        provider: "gemini",
+        model: targetModel,
+        feature: input.responseSchema ? "structured_json" : "text_generation",
+        status: "ok",
+        totalTokens: result.totalTokens,
+        durationMs
+      });
+    }
     return result;
   } catch (error) {
+    const durationMs = Date.now() - startedAt;
+    const msg = error instanceof Error ? error.message : String(error);
     recordAiCall({
       provider: "gemini",
       status: "error",
-      durationMs: Date.now() - startedAt,
+      durationMs,
       totalTokens: 0
     });
+    if (config.nodeEnv !== "test") {
+      void recordAiUsageEvent({
+        provider: "gemini",
+        model: targetModel,
+        feature: input.responseSchema ? "structured_json" : "text_generation",
+        status: /timeout|aborted/i.test(msg) ? "timeout" : /429|rate/i.test(msg) ? "rate_limited" : "error",
+        durationMs,
+        errorCode: error instanceof GeminiHttpError ? String(error.status) : null
+      });
+    }
     throw error;
   }
 };

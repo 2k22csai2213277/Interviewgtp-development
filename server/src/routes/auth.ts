@@ -38,7 +38,22 @@ const COMMON_PASSWORDS = new Set([
   "abc1234567"
 ]);
 
+export const MIN_PASSWORD_LENGTH = 12;
+export const PASSWORD_POLICY_MESSAGE =
+  "Password must be at least 12 characters and include uppercase, lowercase, number, and symbol.";
+
+export const hasRequiredPasswordComplexity = (password: string): boolean =>
+  password.length >= MIN_PASSWORD_LENGTH &&
+  password.length <= 128 &&
+  /[a-z]/.test(password) &&
+  /[A-Z]/.test(password) &&
+  /[0-9]/.test(password) &&
+  /[^A-Za-z0-9]/.test(password);
+
 export const validatePasswordPolicy = (password: string, email?: string) => {
+  if (!hasRequiredPasswordComplexity(password)) {
+    throw new ApiError(400, PASSWORD_POLICY_MESSAGE);
+  }
   const lower = password.toLowerCase();
   if (COMMON_PASSWORDS.has(lower)) {
     throw new ApiError(400, "Password is too common. Choose a stronger password.");
@@ -86,9 +101,15 @@ export const verifyTurnstileToken = async (
   }
 };
 
+const strongPasswordSchema = z
+  .string()
+  .min(MIN_PASSWORD_LENGTH, PASSWORD_POLICY_MESSAGE)
+  .max(128)
+  .refine(hasRequiredPasswordComplexity, PASSWORD_POLICY_MESSAGE);
+
 const signupSchema = z.object({
   email: z.string().trim().email(),
-  password: z.string().min(10, "Password must be at least 10 characters").max(128),
+  password: strongPasswordSchema,
   fullName: z.string().trim().min(2).max(120).optional(),
   captchaToken: z.string().optional()
 });
@@ -103,7 +124,7 @@ const forgotPasswordSchema = z.object({
 });
 
 const resetPasswordSchema = z.object({
-  password: z.string().min(10, "Password must be at least 10 characters").max(128)
+  password: strongPasswordSchema
 });
 
 const isValidTimeZone = (value: string) => {

@@ -105,10 +105,22 @@ describe("production environment config validation", () => {
       vi.resetModules();
     }
 
-    for (const filename of ["render.yaml", "render.staging.yaml"]) {
+    for (const { filename, apiName, workerName } of [
+      {
+        filename: "render.yaml",
+        apiName: "interviewgpt-z7ns",
+        workerName: "interviewgpt-worker-vaibhav1930"
+      },
+      {
+        filename: "render.staging.yaml",
+        apiName: "interviewgtp-development-2",
+        workerName: "interviewgpt-worker-staging"
+      }
+    ]) {
       const yaml = fs.readFileSync(path.join(repoRoot, filename), "utf8");
-      const workerEnv = parseServiceEnvFromRenderYaml(yaml, "worker", "interviewgpt-worker");
-      const apiEnv = parseServiceEnvFromRenderYaml(yaml, "web", "interviewgpt-api");
+      const workerEnv = parseServiceEnvFromRenderYaml(yaml, "worker", workerName);
+      const apiEnv = parseServiceEnvFromRenderYaml(yaml, "web", apiName);
+      expect(apiEnv.NODE_ENV, `${filename} api env missing NODE_ENV=production`).toBe("production");
 
       for (const requiredKey of [
         "SUPABASE_URL",

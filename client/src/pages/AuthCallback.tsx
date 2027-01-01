@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import type { Session } from "@supabase/supabase-js";
 import { PageWrapper } from "../components/layout/PageWrapper";
 import { api } from "../services/api";
+import { consumePostAuthRedirect } from "../lib/authRedirect";
 import { clearLastActive, recordLastActive } from "../lib/sessionTimeout";
 import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/authStore";
@@ -72,7 +73,7 @@ export default function AuthCallback() {
         const { data } = await api.get<{ profile: Profile }>("/api/auth/me");
         setProfile(data.profile);
         toast.success("Sign-in successful");
-        void navigate("/dashboard", { replace: true });
+        void navigate(consumePostAuthRedirect("/dashboard"), { replace: true });
       } catch (error) {
         clearLastActive();
         toast.error(formatAuthCallbackError(error));
