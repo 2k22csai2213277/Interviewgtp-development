@@ -1,4 +1,5 @@
 import express, { Router } from "express";
+import { checkout, capture, priceFor, revokePayment } from "../services/checkout";
 import Stripe from "stripe";
 import { z } from "zod";
 import { config } from "../config";
@@ -70,7 +71,7 @@ const validateRedirectUrl = (candidate: string | undefined, fallbackPath: string
 };
 
 const checkoutSchema = z.object({
-  interval: z.enum(["monthly", "annual"]).default("monthly"),
+  interval: z.enum(["monthly", "annual", "once"]).default("monthly"),
   successUrl: z.string().url().optional(),
   cancelUrl: z.string().url().optional()
 });
@@ -187,22 +188,40 @@ router.post(
       });
     }
 
-    const priceId = resolveServerPriceId(body.interval);
+    const priceId = body.interval === "once" ? null : resolveServerPriceId(body.interval);
     const successUrl = validateRedirectUrl(body.successUrl, "/dashboard?upgraded=true");
     const cancelUrl = validateRedirectUrl(body.cancelUrl, "/pricing");
 
     const customerId = await ensureStripeCustomer(stripe, user);
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      customer: customerId,
-      line_items: [{ price: priceId, quantity: 1 }],
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      metadata: { userId: user.id }
-    });
-
-    return res.json({ url: session.url });
+    return res.json(
+      await checkout(user.id, "stripe", body.interval, (id, expires_at) =>
+        stripe.checkout.sessions.create(
+          {
+            mode: priceId ? "subscription" : "payment",
+            expires_at,
+            customer: customerId,
+            line_items: priceId
+              ? [{ price: priceId, quantity: 1 }]
+              : [
+                  {
+                    price_data: {
+                      currency: "inr",
+                      unit_amount: priceFor("once"),
+                      product_data: { name: "InterviewGPT Pro - 30 days" }
+                    },
+                    quantity: 1
+                  }
+                ],
+            success_url: successUrl,
+            cancel_url: cancelUrl,
+            metadata: { userId: user.id, checkoutId: id, term: body.interval },
+            ...(!priceId ? { payment_intent_data: { metadata: { term: "once" } } } : {})
+          },
+          { idempotencyKey: id }
+        )
+      )
+    );
   })
 );
 
@@ -225,6 +244,8 @@ router.get(
 const PROCESSING_STALE_MS = 5 * 60_000;
 
 interface StripeTargetProfile {
+  paid_until?: string | null;
+  razorpay_subscription_id?: string | null;
   id: string;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
@@ -254,7 +275,9 @@ const updateProfileByCustomer = async (
 ) => {
   const { data: existing, error: fetchError } = await supabase
     .from("profiles")
-    .select("id, stripe_customer_id, stripe_subscription_id, last_stripe_event_at")
+    .select(
+      "id, stripe_customer_id, stripe_subscription_id, last_stripe_event_at, paid_until, razorpay_subscription_id"
+    )
     .eq("stripe_customer_id", customerId)
     .maybeSingle();
 
@@ -264,6 +287,8 @@ const updateProfileByCustomer = async (
   if (!existing) return;
 
   const profile = existing as StripeTargetProfile;
+  if (profile.razorpay_subscription_id || (profile.paid_until && Date.parse(profile.paid_until) > Date.now()))
+    return;
   if (
     options.subscriptionId &&
     profile.stripe_subscription_id &&
@@ -290,6 +315,7 @@ const updateProfileByCustomer = async (
 
   const updatePayload = {
     ...patch,
+    ...(patch.stripe_subscription_id ? { paid_until: null, last_payment_ref: null } : {}),
     ...(typeof options.eventCreated === "number" && options.eventCreated > 0
       ? { last_stripe_event_at: options.eventCreated }
       : {})
@@ -430,7 +456,10 @@ export const stripeWebhook = [
     const eventCreated = typeof event.created === "number" ? event.created : null;
 
     try {
-      if (event.type === "checkout.session.completed") {
+      if (
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
+      ) {
         const session = event.data.object as Stripe.Checkout.Session;
         const userId = session.metadata?.userId;
         const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
@@ -446,10 +475,23 @@ export const stripeWebhook = [
             { eventId: event.id, userId, paymentStatus: session.payment_status ?? null },
             "Deferring Pro activation until payment completes"
           );
+        } else if (session.mode === "payment" || session.metadata?.term === "once") {
+          const intent =
+            typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+          if (
+            !intent ||
+            session.currency !== "inr" ||
+            session.amount_total !== priceFor("once") ||
+            session.payment_status !== "paid"
+          )
+            throw new ApiError(400, "Unexpected Stripe pass payment");
+          await capture("stripe", session.id, intent, session.amount_total, event.created);
         } else if (userId && customerId) {
           const { data: profileData, error: fetchErr } = await supabase
             .from("profiles")
-            .select("id, stripe_customer_id, stripe_subscription_id, last_stripe_event_at")
+            .select(
+              "id, stripe_customer_id, stripe_subscription_id, last_stripe_event_at, paid_until, razorpay_subscription_id"
+            )
             .eq("id", userId)
             .maybeSingle();
 
@@ -460,6 +502,8 @@ export const stripeWebhook = [
           const profile = profileData as StripeTargetProfile | null;
           if (
             profile &&
+            !profile.razorpay_subscription_id &&
+            (!profile.paid_until || Date.parse(profile.paid_until) <= Date.now()) &&
             (!profile.stripe_customer_id || profile.stripe_customer_id === customerId) &&
             !isStaleEvent(profile, eventCreated)
           ) {
@@ -467,6 +511,8 @@ export const stripeWebhook = [
               .from("profiles")
               .update({
                 plan: "pro",
+                paid_until: null,
+                last_payment_ref: null,
                 billing_past_due: false,
                 stripe_customer_id: customerId,
                 stripe_subscription_id: subscriptionId,
@@ -565,7 +611,11 @@ export const stripeWebhook = [
           charge.amount > 0 &&
           typeof charge.amount_refunded === "number" &&
           charge.amount_refunded >= charge.amount;
-        if (customerId && isFullRefund) {
+        const intent =
+          typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+        if (isFullRefund && intent && charge.metadata?.term === "once") {
+          await revokePayment("stripe:" + intent);
+        } else if (customerId && isFullRefund) {
           logger.warn(
             { eventId: event.id, customerId, amount: charge.amount, amountRefunded: charge.amount_refunded },
             "Full Stripe refund processed; downgrading customer to free plan"

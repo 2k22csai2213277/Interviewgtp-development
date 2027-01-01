@@ -115,7 +115,7 @@ describe("Phase 5: Mock Room", () => {
     expect(bottomWrap?.hasAttribute("inert")).toBe(true);
   });
 
-  it("speaks the welcome and stops Zara when the candidate starts speaking", async () => {
+  it("waits for the entire greeting before automatically listening", async () => {
     const cancel = vi.fn();
     const speak = vi.fn();
     const listen = vi.fn();
@@ -149,8 +149,13 @@ describe("Phase 5: Mock Room", () => {
       expect(mockStreamPost).not.toHaveBeenCalled();
       cancel.mockClear();
       fireEvent.click(screen.getByRole("button", { name: "Speak" }));
-      expect(cancel.mock.invocationCallOrder[0]).toBeLessThan(listen.mock.invocationCallOrder[0]);
-      expect(listen).toHaveBeenCalledOnce();
+      expect(cancel).not.toHaveBeenCalled();
+      expect(listen).not.toHaveBeenCalled();
+      speak.mock.calls[0][0].onend();
+      await waitFor(() => expect(speak).toHaveBeenCalledTimes(2));
+      expect(listen).not.toHaveBeenCalled();
+      speak.mock.calls[1][0].onend();
+      await waitFor(() => expect(listen).toHaveBeenCalledOnce());
     } finally {
       vi.unstubAllGlobals();
     }

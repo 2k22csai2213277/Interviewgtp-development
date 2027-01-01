@@ -148,6 +148,7 @@ describe("Stage 4 Admin Panel Pages", () => {
     mockAdmin.listPayments.mockResolvedValue({ available: false, items: [], total: 0 });
 
     wrap(<AdminPayments />);
+    expect(screen.getByRole("link", { name: /Open Razorpay Dashboard/i })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Payments & Revenue" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Open Stripe Dashboard/i })).toHaveAttribute(
       "href",
@@ -159,12 +160,14 @@ describe("Stage 4 Admin Panel Pages", () => {
     mockAdmin.aiUsage.mockResolvedValue({ available: false });
     mockAdmin.aiSettings.mockResolvedValue({
       aiEmergencyStop: false,
+      groqEnabled: true,
       geminiEnabled: true,
       openaiFallbackEnabled: true,
       dailyAiBudgetUsd: 25,
       monthlyAiBudgetUsd: 300,
       source: "defaults",
       providers: {
+        groqConfigured: true,
         geminiConfigured: true,
         geminiModel: "gemini-2.5-flash",
         geminiCircuitState: "closed",
@@ -174,6 +177,10 @@ describe("Stage 4 Admin Panel Pages", () => {
     });
 
     wrap(<AdminAi />);
+    const toggle = await screen.findByRole("checkbox", { name: /Enable Groq primary/i });
+    await waitFor(() => expect(toggle).toBeChecked());
+    fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
     fireEvent.click(await screen.findByRole("button", { name: "Stop All AI" }));
     expect(await screen.findByText(/Activate Emergency AI Stop/i)).toBeInTheDocument();
   });

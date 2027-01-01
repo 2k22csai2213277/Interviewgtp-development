@@ -20,7 +20,7 @@ const ALL_FAQS = [
   },
   {
     q: "How are payments and cancellations handled?",
-    a: "Subscriptions are billed securely in INR (₹) via Stripe Checkout. Pro subscribers can manage their payment method or cancel anytime from Settings → Manage billing."
+    a: "Subscriptions are billed securely in INR (₹) via Stripe or Razorpay. Cancel renewals in Settings. A 30-day pass requires no subscription."
   },
   {
     q: "How is my resume processed?",

@@ -132,7 +132,12 @@ export const MockStudioHeader = (props: MockStudioHeaderProps) => {
             <Timer className="h-3.5 w-3.5" aria-hidden="true" />
             {formatCountdown(props.remainingSeconds)}
           </span>
-          <button type="button" onClick={props.onToggleMute} className={DARK_STUDIO_BTN}>
+          <button
+            type="button"
+            disabled={props.speaking}
+            onClick={props.onToggleMute}
+            className={DARK_STUDIO_BTN}
+          >
             {props.muted ? (
               <VolumeX className="h-3.5 w-3.5 text-[#A45808] dark:text-[#FFCC84]" aria-hidden="true" />
             ) : (

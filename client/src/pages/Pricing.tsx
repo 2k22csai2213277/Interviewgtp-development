@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { PageContainer } from "../components/layout/PageContainer";
@@ -16,10 +16,31 @@ export default function Pricing() {
   const { isAuthenticated, profile } = useAuth();
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
 
+  type Term = "monthly" | "annual" | "once";
+  type Gateway = "stripe" | "razorpay";
+  const [once, setOnce] = useState(false);
+  const [gateways, setGateways] = useState<{ stripe: boolean; razorpay: Record<Term, boolean> }>();
+  const [choice, setChoice] = useState<Gateway>();
+  useEffect(() => {
+    void api
+      .get("/api/razorpay/options")
+      .then(({ data }) => setGateways(data))
+      .catch(() => undefined);
+  }, []);
+  const gatewayFor = (term: Term): Gateway => {
+    if (!gateways?.razorpay?.[term]) return "stripe";
+    if (!gateways.stripe) return "razorpay";
+    return (
+      choice ??
+      (["Asia/Calcutta", "Asia/Kolkata"].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
+        ? "razorpay"
+        : "stripe")
+    );
+  };
   const isPro = isAuthenticated && profile?.plan === "pro";
   const isFreeCurrent = isAuthenticated && profile?.plan !== "pro";
 
-  const startCheckout = async (tier: string, interval: "monthly" | "annual") => {
+  const startCheckout = async (tier: string, interval: Term) => {
     if (!isAuthenticated) {
       void navigate("/signup");
       return;
@@ -27,7 +48,7 @@ export default function Pricing() {
 
     setLoadingTier(tier);
     try {
-      const { data } = await api.post<{ url: string }>("/api/stripe/create-checkout", {
+      const { data } = await api.post<{ url: string }>(`/api/${gatewayFor(interval)}/create-checkout`, {
         interval,
         successUrl: `${window.location.origin}/dashboard?upgraded=true`,
         cancelUrl: `${window.location.origin}/pricing`
@@ -35,7 +56,7 @@ export default function Pricing() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        toast.error("Unable to start Stripe checkout.");
+        toast.error("Unable to start checkout.");
       }
     } catch {
       // Error toast handled by axios interceptor.
@@ -64,7 +85,7 @@ export default function Pricing() {
     },
     {
       name: "Pro",
-      price: "₹499/mo",
+      price: once ? "₹499 / 30 days" : "₹499/mo",
       items: [
         "200 answer evaluations per day",
         "50 mock interviews per month",
@@ -74,8 +95,8 @@ export default function Pricing() {
       actionLabel: isPro ? "Current plan" : "Upgrade to Pro",
       variant: isPro ? ("outline" as const) : ("primary" as const),
       disabled: isPro,
-      badge: isPro ? "Current plan" : "Monthly",
-      onClick: isPro ? undefined : () => startCheckout("Pro", "monthly"),
+      badge: isPro ? "Current plan" : once ? "One-time" : "Monthly",
+      onClick: isPro ? undefined : () => startCheckout("Pro", once ? "once" : "monthly"),
       helperText: null,
       featured: true
     },
@@ -148,10 +169,68 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
+                {plan.onClick &&
+                  plan.name !== "Free" &&
+                  !isPro &&
+                  (() => {
+                    const term = plan.name === "Annual" ? "annual" : once ? "once" : "monthly";
+                    return (
+                      <div className="mt-5 space-y-3 text-sm text-ink">
+                        {plan.name === "Pro" && (
+                          <label className="block">
+                            Billing
+                            <select
+                              className="mt-1 w-full rounded-lg border border-border-default bg-surface p-2"
+                              value={term}
+                              onChange={(e) => setOnce(e.target.value === "once")}
+                            >
+                              <option value="monthly">Monthly subscription</option>
+                              <option value="once">One-time pass for 30 days</option>
+                            </select>
+                          </label>
+                        )}
+                        <label className="block">
+                          Pay with
+                          <select
+                            aria-label={plan.name + " payment gateway"}
+                            className="mt-1 w-full rounded-lg border border-border-default bg-surface p-2"
+                            value={gatewayFor(term)}
+                            onChange={(e) => setChoice(e.target.value as Gateway)}
+                          >
+                            <option value="razorpay" disabled={!gateways?.razorpay?.[term]}>
+                              Razorpay - UPI and cards
+                            </option>
+                            <option value="stripe" disabled={gateways?.stripe === false}>
+                              Stripe - cards
+                            </option>
+                          </select>
+                        </label>
+                        {gateways && !gateways.stripe && !gateways.razorpay?.[term] && (
+                          <p role="status" className="text-sm text-muted">
+                            Checkout unavailable for this plan.
+                          </p>
+                        )}
+                        <p className="text-xs text-muted">
+                          {term === "once"
+                            ? "Expires after 30 days. No auto-renewal."
+                            : term === "annual"
+                              ? "Renews annually until cancelled."
+                              : "Renews monthly until cancelled."}
+                        </p>
+                      </div>
+                    );
+                  })()}
                 <Button
                   type="button"
                   variant={plan.variant}
-                  disabled={plan.disabled}
+                  disabled={
+                    plan.disabled ||
+                    Boolean(loadingTier) ||
+                    (isAuthenticated &&
+                      plan.name !== "Free" &&
+                      gateways?.stripe === false &&
+                      !gateways.razorpay?.[plan.name === "Annual" ? "annual" : once ? "once" : "monthly"])
+                  }
                   className="mt-7 min-h-[46px] w-full rounded-[12px]"
                   loading={loadingTier === plan.name}
                   onClick={plan.onClick}
@@ -168,8 +247,8 @@ export default function Pricing() {
 
         <div className="mt-10 text-center text-[13px] leading-6 text-subtle">
           <p>
-            Prices are in Indian rupees. Stripe handles paid subscriptions. Review your total at checkout.
-            Daily and monthly limits reset in UTC.
+            Prices are in Indian rupees. Checkout is hosted by Stripe or Razorpay, subject to availability.
+            Review your total at checkout. Daily and monthly limits reset in UTC.
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-5 font-semibold text-accent-text">
             <Link to="/refund" className="hover:underline">

@@ -37,7 +37,7 @@ export default function AdminSubscriptions() {
   const grantMutation = useMutation({
     mutationFn: adminService.grantPromo,
     onSuccess: async () => {
-      toast.success("Promotional access granted (separate from Stripe billing).");
+      toast.success("Promotional access granted (separate from paid billing).");
       setGrantOpen(false);
       setUserId("");
       setReason("");
@@ -72,7 +72,7 @@ export default function AdminSubscriptions() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Subscriptions"
-        description="Stripe remains the source of truth for paid billing. Promotional Pro grants are tracked separately."
+        description="Stripe and Razorpay handle paid plans. Promotional Pro grants are tracked separately."
         actions={
           <Button type="button" onClick={() => setGrantOpen(true)}>
             <Gift className="h-4 w-4" aria-hidden="true" />
@@ -130,7 +130,7 @@ export default function AdminSubscriptions() {
                       <th className="px-5 py-3">User</th>
                       <th className="px-4 py-3">Plan</th>
                       <th className="px-4 py-3">Billing</th>
-                      <th className="px-4 py-3">Stripe Customer</th>
+                      <th className="px-4 py-3">Billing reference</th>
                       <th className="px-5 py-3 text-right">Dashboard</th>
                     </tr>
                   </thead>
@@ -150,10 +150,14 @@ export default function AdminSubscriptions() {
                           </Badge>
                         </td>
                         <td className="px-4 py-3 font-mono text-xs text-muted">
-                          {s.stripe_customer_id ?? "—"}
+                          {s.razorpay_subscription_id ?? s.last_payment_ref ?? s.stripe_customer_id ?? "—"}
                         </td>
                         <td className="px-5 py-3 text-right">
-                          {s.stripe_customer_id ? (
+                          {s.paid_until ? (
+                            <span className="text-xs text-muted">
+                              Paid through {new Date(s.paid_until).toLocaleDateString()}
+                            </span>
+                          ) : s.stripe_customer_id ? (
                             <a
                               href={`https://dashboard.stripe.com/customers/${s.stripe_customer_id}`}
                               target="_blank"
@@ -186,7 +190,7 @@ export default function AdminSubscriptions() {
           emptyProps={{
             icon: Gift,
             title: "No promotional grants",
-            description: "Grant temporary Pro access without modifying Stripe billing records.",
+            description: "Grant temporary Pro access without modifying paid billing records.",
             actionLabel: "Grant promo access",
             onAction: () => setGrantOpen(true)
           }}

@@ -12,6 +12,7 @@ type BrowserSpeechRecognition = {
   start: () => void;
   stop: () => void;
   abort: () => void;
+  onspeechstart?: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onend: (() => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
@@ -99,9 +100,12 @@ export const useSpeechRecognition = (onTranscript?: (text: string) => void) => {
       : "Voice input isn't supported in this browser. You can still type your answers below."
   );
 
+  const [pendingSpeech, setPendingSpeech] = useState(false);
   const detachCurrent = useCallback(() => {
     const active = recognitionRef.current;
     if (!active) return null;
+    active.onspeechstart = null;
+    setPendingSpeech(false);
     active.onresult = null;
     active.onend = null;
     active.onerror = null;
@@ -177,6 +181,7 @@ export const useSpeechRecognition = (onTranscript?: (text: string) => void) => {
     recognition.interimResults = true;
     recognition.lang = "en-IN";
 
+    recognition.onspeechstart = () => setPendingSpeech(true);
     recognition.onresult = (event) => {
       let finals = "";
       let interim = "";
@@ -187,6 +192,7 @@ export const useSpeechRecognition = (onTranscript?: (text: string) => void) => {
         if (result.isFinal) finals = joinTranscript(finals, piece);
         else interim = joinTranscript(interim, piece);
       }
+      setPendingSpeech(Boolean(interim));
       sessionFinalRef.current = finals;
       const combined = joinTranscript(baseTextRef.current, finals, interim);
       setTranscript(combined);
@@ -264,6 +270,7 @@ export const useSpeechRecognition = (onTranscript?: (text: string) => void) => {
 
   return {
     supported,
+    pendingSpeech,
     listening,
     status,
     transcript,

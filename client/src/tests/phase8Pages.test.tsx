@@ -141,6 +141,27 @@ describe("Phase 8: Privacy voice disclosure, Pricing, Settings, SessionResults, 
     expect(screen.getByText(/unsaved answer or voice practice transcripts/i)).toBeInTheDocument();
   });
 
+  it("routes the selected one-time Pro pass to Razorpay", async () => {
+    const orders: unknown[] = [];
+    server.use(
+      http.get(`${API_URL}/api/razorpay/options`, () =>
+        HttpResponse.json({ stripe: true, razorpay: { annual: true, monthly: true, once: true } })
+      ),
+      http.post(`${API_URL}/api/razorpay/create-checkout`, async ({ request }) => {
+        orders.push(await request.json());
+        return HttpResponse.json({ url: "" });
+      })
+    );
+    const Pricing = (await import("../pages/Pricing")).default;
+    renderWithProviders(<Pricing />);
+    fireEvent.change(screen.getByLabelText(/^Billing/), { target: { value: "once" } });
+    const choice = screen.getByLabelText("Pro payment gateway");
+    await waitFor(() => expect(choice.querySelector('[value="razorpay"]')).toBeEnabled());
+    fireEvent.change(choice, { target: { value: "razorpay" } });
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
+    await waitFor(() => expect(orders).toEqual([expect.objectContaining({ interval: "once" })]));
+  });
+
   it("Pricing makes Upgrade to Pro primary blue for free users and disables Current plan & Included in your plan for pro users without calling checkout", async () => {
     const checkoutIntervals: string[] = [];
     server.use(

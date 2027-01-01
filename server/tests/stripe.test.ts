@@ -36,7 +36,7 @@ vi.mock("stripe", () => {
       sessions: {
         create: vi.fn(async (params: Record<string, unknown>) => {
           mockState.checkoutParams = params;
-          return { url: "https://checkout.stripe.test/session" };
+          return { id: "cs_test", url: "https://checkout.stripe.test/session" };
         })
       }
     };
@@ -74,7 +74,14 @@ vi.mock("../src/middleware/authMiddleware", () => ({
 
 vi.mock("../src/services/supabase/client", () => ({
   supabase: {
+    rpc: vi.fn(async () => ({ data: { id: "reserved" } })),
     from: (table: string) => {
+      if (table === "billing_checkouts")
+        return {
+          update: () => ({
+            eq: () => ({ select: () => ({ single: async () => ({ data: { id: "reserved" } }) }) })
+          })
+        };
       if (table === "stripe_events") {
         return {
           insert: async (row: { id: string; event_type?: string; status?: string; updated_at?: string }) => {
@@ -98,7 +105,8 @@ vi.mock("../src/services/supabase/client", () => ({
                 }
                 return chain;
               },
-              then: (resolve: (val: { error: null }) => void) => Promise.resolve({ error: null }).then(resolve)
+              then: (resolve: (val: { error: null }) => void) =>
+                Promise.resolve({ error: null }).then(resolve)
             };
             return chain;
           },
@@ -143,7 +151,8 @@ vi.mock("../src/services/supabase/client", () => ({
                 maybeSingle: async () => ({ data: { ...mockState.profile }, error: null }),
                 single: async () => ({ data: { ...mockState.profile }, error: null })
               }),
-              then: (resolve: (val: { error: null }) => void) => Promise.resolve({ error: null }).then(resolve)
+              then: (resolve: (val: { error: null }) => void) =>
+                Promise.resolve({ error: null }).then(resolve)
             };
             return chain;
           }
@@ -221,7 +230,9 @@ describe("Stripe billing security hardening", () => {
         })
       });
       expect(validRes.status).toBe(200);
-      expect(mockState.checkoutParams?.line_items).toEqual([{ price: "price_official_monthly", quantity: 1 }]);
+      expect(mockState.checkoutParams?.line_items).toEqual([
+        { price: "price_official_monthly", quantity: 1 }
+      ]);
     } finally {
       server.close();
     }
@@ -332,7 +343,10 @@ describe("Stripe billing security hardening", () => {
 
   it("ignores checkout.session.completed with mismatched customer ID and fails fast in prod if price IDs missing", async () => {
     expect(() =>
-      assertStripeBillingConfig({ NODE_ENV: "production", STRIPE_SECRET_KEY: "sk_live_x" } as NodeJS.ProcessEnv)
+      assertStripeBillingConfig({
+        NODE_ENV: "production",
+        STRIPE_SECRET_KEY: "sk_live_x"
+      } as NodeJS.ProcessEnv)
     ).toThrow(/STRIPE_PRO_MONTHLY_PRICE_ID/);
 
     const { server, baseUrl } = startStripeTestServer();

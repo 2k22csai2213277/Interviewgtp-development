@@ -224,9 +224,9 @@ const callGeminiInternal = async (
 };
 
 async function generate(input: GeminiCallInput, json: boolean) {
-  if (config.groqApiKey) {
-    if (config.nodeEnv !== "test" && (await getPlatformSettings()).aiEmergencyStop)
-      throw Error("AI processing paused");
+  const settings = config.nodeEnv === "test" ? null : await getPlatformSettings();
+  if (settings?.aiEmergencyStop) throw Error("AI processing paused");
+  if (config.groqApiKey && settings?.groqEnabled !== false) {
     try {
       return await callGroq(input, json);
     } catch {

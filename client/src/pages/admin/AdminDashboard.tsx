@@ -125,7 +125,7 @@ export default function AdminDashboard() {
                 value={data.ai.available ? (data.ai.totalRequests ?? 0) : "Pending 021"}
                 hint={
                   data.ai.available
-                    ? `Gemini: ${data.ai.geminiRequests ?? 0} · OpenAI: ${data.ai.openaiRequests ?? 0}`
+                    ? `Groq: ${data.ai.groqRequests ?? 0} \u00b7 Gemini: ${data.ai.geminiRequests ?? 0} · OpenAI: ${data.ai.openaiRequests ?? 0}`
                     : "Apply migration 021 for telemetry"
                 }
                 icon={Cpu}

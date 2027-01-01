@@ -12,7 +12,7 @@ export default function Refund() {
           1. Subscription Cancellations
         </h2>
         <p>
-          You may cancel your monthly or annual Pro subscription anytime via the Stripe Customer Portal on the
+          You may cancel your monthly or annual Pro subscription anytime via the billing controls on the
           Settings page. Cancellation prevents future renewals while preserving Pro access through the end of
           the already-paid billing period.
         </p>
@@ -32,9 +32,9 @@ export default function Refund() {
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">3. How to Request a Refund</h2>
         <p>
-          Email {LEGAL_CONFIG.supportEmail} from your registered account address with your Stripe receipt or
-          checkout timestamp. Approved refunds are returned to the original payment method within 5–10
-          business days.
+          Email {LEGAL_CONFIG.supportEmail} from your registered account address with your Stripe or Razorpay
+          receipt or checkout timestamp. Approved refunds are returned to the original payment method within
+          5–10 business days.
         </p>
       </section>
     </LegalDocument>

@@ -71,6 +71,7 @@ export interface AdminDashboardOverview {
     available: boolean;
     reason?: string;
     totalRequests?: number;
+    groqRequests?: number;
     geminiRequests?: number;
     openaiRequests?: number;
     fallbackRequests?: number;
@@ -241,6 +242,9 @@ export const adminService = {
           billing_past_due: boolean;
           stripe_customer_id: string | null;
           stripe_subscription_id: string | null;
+          razorpay_subscription_id?: string | null;
+          paid_until?: string | null;
+          last_payment_ref?: string | null;
           last_stripe_event_at: number | null;
         }>;
         total: number;
@@ -294,6 +298,7 @@ export const adminService = {
       await api.get<{
         available: boolean;
         currency?: string;
+        gateways?: { stripe: boolean; razorpay: boolean; razorpayRecurring: boolean };
         collectedMinor?: number;
         failedMinor?: number;
         refundedMinor?: number;
@@ -308,6 +313,7 @@ export const adminService = {
       await api.get<{
         available: boolean;
         totalRequests?: number;
+        groqRequests?: number;
         geminiRequests?: number;
         openaiRequests?: number;
         fallbackRequests?: number;
@@ -321,12 +327,15 @@ export const adminService = {
     (
       await api.get<{
         aiEmergencyStop: boolean;
+        groqEnabled: boolean;
         geminiEnabled: boolean;
         openaiFallbackEnabled: boolean;
         dailyAiBudgetUsd: number;
         monthlyAiBudgetUsd: number;
         source: "database" | "defaults";
         providers: {
+          groqConfigured: boolean;
+          geminiCandidateAccess: boolean;
           geminiConfigured: boolean;
           geminiModel: string;
           geminiCircuitState: string;
@@ -337,6 +346,7 @@ export const adminService = {
     ).data,
   updateAiSettings: async (input: {
     aiEmergencyStop?: boolean;
+    groqEnabled?: boolean;
     geminiEnabled?: boolean;
     openaiFallbackEnabled?: boolean;
     dailyAiBudgetUsd?: number;

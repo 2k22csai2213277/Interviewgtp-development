@@ -26,9 +26,10 @@ export default function Terms() {
         <p>
           Free accounts include daily evaluation, monthly mock-interview, and resume limits enforced
           server-side. Paid Pro subscriptions renew automatically at the selected billing interval through
-          Stripe until canceled in billing settings. Prices are displayed in INR unless stated otherwise at
-          checkout, and applicable taxes may apply. Attempting to bypass usage quotas, RLS restrictions, or
-          sandbox isolation violates these terms.
+          Stripe or Razorpay until canceled in billing settings or the mandate ends. A one-time pass lasts 30
+          days without renewal. Prices are displayed in INR unless stated otherwise at checkout, and
+          applicable taxes may apply. Attempting to bypass usage quotas, RLS restrictions, or sandbox
+          isolation violates these terms.
         </p>
       </section>
 

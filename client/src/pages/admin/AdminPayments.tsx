@@ -66,7 +66,7 @@ export default function AdminPayments() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Payments & Revenue"
-        description="Read-only Stripe webhook mirror for transactions, refunds, and disputes. Stripe remains the authoritative billing ledger."
+        description="Stripe and Razorpay transactions from verified webhooks. Manage refunds in the original gateway."
         actions={
           <>
             <select
@@ -80,6 +80,14 @@ export default function AdminPayments() {
               <option value="90d">Last 90 days</option>
             </select>
             <a
+              href="https://dashboard.razorpay.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center rounded-lg border border-border-default px-3 text-xs text-ink"
+            >
+              Open Razorpay Dashboard
+            </a>
+            <a
               href="https://dashboard.stripe.com/payments"
               target="_blank"
               rel="noreferrer"
@@ -92,6 +100,15 @@ export default function AdminPayments() {
         }
       />
 
+      {summary?.gateways && (
+        <div className="flex flex-wrap gap-4 rounded-xl border border-border-default bg-surface px-4 py-3 text-sm text-ink">
+          <span>Stripe {summary.gateways.stripe ? "configured" : "unconfigured"}</span>
+          <span>Razorpay {summary.gateways.razorpay ? "configured" : "unconfigured"}</span>
+          <span>
+            Razorpay subscription plans {summary.gateways.razorpayRecurring ? "configured" : "incomplete"}
+          </span>
+        </div>
+      )}
       {unavailable ? <AdminPendingBanner migration="021" /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -116,7 +133,7 @@ export default function AdminPayments() {
         <AdminMetricCard
           label="Refunded"
           value={summary?.available ? formatMinor(summary.refundedMinor ?? 0, currency) : "Pending 021"}
-          hint="Use Stripe Dashboard to issue refunds"
+          hint="Issue refunds through the original gateway"
           icon={RefreshCw}
           tone="amber"
         />
@@ -125,7 +142,7 @@ export default function AdminPayments() {
           value={summary?.available ? (summary.disputedCount ?? 0) : "Pending 021"}
           hint={
             summary?.lastWebhookAt
-              ? `Last webhook: ${formatDate(summary.lastWebhookAt)}`
+              ? `Last Stripe webhook: ${formatDate(summary.lastWebhookAt)}`
               : "No mirrored webhook yet"
           }
           icon={ShieldAlert}
@@ -172,8 +189,8 @@ export default function AdminPayments() {
           icon: Receipt,
           title: unavailable ? "Transaction mirror pending migration 021" : "No transactions found",
           description: unavailable
-            ? "Apply local draft migration 021 after review to start recording mirrored Stripe webhook events."
-            : "No mirrored Stripe transactions matched the current filter.",
+            ? "Apply local draft migration 021 after review to start recording verified payment webhook events."
+            : "No verified payment transactions matched the current filter.",
           actionLabel: status ? "Clear filter" : "Refresh",
           onAction: () => {
             if (status) {
@@ -193,7 +210,7 @@ export default function AdminPayments() {
                   <tr>
                     <th className="px-5 py-3">Date</th>
                     <th className="px-4 py-3">Event Type</th>
-                    <th className="px-4 py-3">Stripe Object</th>
+                    <th className="px-4 py-3">Gateway / reference</th>
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Refunded</th>
                     <th className="px-4 py-3">Status</th>
@@ -205,7 +222,12 @@ export default function AdminPayments() {
                     <tr key={tx.id} className="hover:bg-surface-muted/40">
                       <td className="px-5 py-3 text-muted">{formatDate(tx.occurred_at)}</td>
                       <td className="px-4 py-3 font-mono text-xs text-ink">{tx.event_type}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted">{tx.stripe_object_id}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted">
+                        <div className="font-semibold text-ink">
+                          {tx.event_type?.startsWith("razorpay.") ? "Razorpay" : "Stripe"}
+                        </div>
+                        {tx.stripe_object_id}
+                      </td>
                       <td className="px-4 py-3 font-semibold text-ink">
                         {formatMinor(tx.amount_minor, tx.currency)}
                       </td>

@@ -428,6 +428,21 @@ const resolveAuthUser = async (token: string): Promise<AuthUser> => {
     throw new ApiError(403, "Account deletion is in progress");
   }
 
+  if (
+    profile.plan === "pro" &&
+    profile.paid_until &&
+    Date.parse(profile.paid_until) <= Date.now() &&
+    !profile.stripe_subscription_id
+  ) {
+    await supabase
+      .from("profiles")
+      .update({ plan: "free" })
+      .eq("id", userId)
+      .eq("paid_until", profile.paid_until)
+      .eq("plan", "pro")
+      .is("stripe_subscription_id", null);
+    profile.plan = "free";
+  }
   const enrichedProfile = {
     ...profile,
     mock_report_emails_enabled: readMockReportEmailPreference(authMetadata)

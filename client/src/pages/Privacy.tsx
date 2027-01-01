@@ -12,7 +12,7 @@ export default function Privacy() {
         <p>
           {LEGAL_CONFIG.companyName} collects account identity metadata (name, email, timezone via Supabase
           Auth), practice answers, code submissions, mock interview transcripts, optional uploaded resume
-          PDFs, and Stripe customer/plan identifiers needed to operate InterviewGPT.
+          PDFs, and Stripe or Razorpay customer/plan identifiers needed to operate InterviewGPT.
         </p>
       </section>
 
@@ -55,9 +55,9 @@ export default function Privacy() {
         </h2>
         <p>
           In addition to Groq, Google Gemini and OpenAI, InterviewGPT uses Supabase (authentication,
-          PostgreSQL database, and private resume storage), Stripe (subscription billing), Render (application
-          hosting), Resend (optional transactional email), Upstash Redis (rate limiting and caching), and
-          Sentry (optional error telemetry).
+          PostgreSQL database, and private resume storage), Stripe and Razorpay (checkout and recurring
+          billing), Render (application hosting), Resend (optional transactional email), Upstash Redis (rate
+          limiting and caching), and Sentry (optional error telemetry).
         </p>
         <p>
           Your account profile, practice history, evaluations, and uploaded resumes are retained until you
@@ -72,8 +72,8 @@ export default function Privacy() {
         </h2>
         <p>
           You can download a portable JSON copy of your stored data, delete individual uploaded resumes, or
-          permanently delete your account (which also cancels active Stripe subscriptions and removes stored
-          files) from the Settings page at any time. For privacy requests or grievances under{" "}
+          permanently delete your account (which also cancels active Stripe or Razorpay subscriptions and
+          removes stored files) from the Settings page at any time. For privacy requests or grievances under{" "}
           {LEGAL_CONFIG.jurisdiction} law, contact {LEGAL_CONFIG.supportEmail} or{" "}
           {LEGAL_CONFIG.mailingAddress}.
         </p>

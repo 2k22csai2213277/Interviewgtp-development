@@ -31,6 +31,8 @@ export interface Profile {
   full_name: string | null;
   avatar_url: string | null;
   plan: "free" | "pro" | "enterprise";
+  razorpay_subscription_id?: string | null;
+  paid_until?: string | null;
   billing_past_due?: boolean | null;
   streak_days: number;
   onboarding_complete: boolean;

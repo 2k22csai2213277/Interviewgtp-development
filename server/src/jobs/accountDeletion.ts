@@ -1,3 +1,4 @@
+import { cancelRazor } from "../services/razorpay";
 import Stripe from "stripe";
 import { config } from "../config";
 import { logger } from "../lib/logger";
@@ -50,7 +51,7 @@ export const runAccountDeletionJob = async (
   const nowIso = new Date().toISOString();
   const { data: profileRow, error: profileReadErr } = await supabase
     .from("profiles")
-    .select("id, stripe_customer_id, stripe_subscription_id, deletion_requested_at")
+    .select("id, stripe_customer_id, stripe_subscription_id, deletion_requested_at, razorpay_subscription_id")
     .eq("id", userId)
     .maybeSingle();
 
@@ -69,6 +70,7 @@ export const runAccountDeletionJob = async (
   }
   invalidateAuthCache(undefined, userId);
 
+  if (profileRow?.razorpay_subscription_id) await cancelRazor(profileRow.razorpay_subscription_id, true);
   // Step 2: Cancel active Stripe subscription & delete Stripe customer FIRST (abort if non-404 fails)
   const stripeSubId =
     (profileRow as { stripe_subscription_id?: string | null } | null)?.stripe_subscription_id ??

@@ -1,3 +1,5 @@
+import { config } from "../../config";
+import { razorReady } from "../../services/razorpay";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAdmin, requireMfaAal2, requirePermission } from "../../middleware/adminAuthMiddleware";
@@ -109,6 +111,12 @@ router.get(
     return res.json({
       available: true,
       range: `${days}d`,
+      gateways: {
+        stripe: Boolean(config.stripeSecretKey && config.stripeWebhookSecret),
+        razorpay: razorReady(),
+        razorpayRecurring:
+          razorReady() && Boolean(process.env.RAZORPAY_MONTHLY_PLAN_ID && process.env.RAZORPAY_ANNUAL_PLAN_ID)
+      },
       currency: rows[0]?.currency ?? "inr",
       collectedMinor: sumBy((r) => r.status === "paid", "amount_minor"),
       failedMinor: sumBy((r) => r.status === "failed", "amount_minor"),

@@ -25,6 +25,7 @@ const router = Router();
 
 const updateAiSettingsSchema = z.object({
   aiEmergencyStop: z.boolean().optional(),
+  groqEnabled: z.boolean().optional(),
   geminiEnabled: z.boolean().optional(),
   openaiFallbackEnabled: z.boolean().optional(),
   dailyAiBudgetUsd: z.coerce.number().min(0).max(10_000).optional(),
@@ -100,12 +101,14 @@ router.get(
     const settings = await getPlatformSettings(true);
     return res.json({
       aiEmergencyStop: settings.aiEmergencyStop,
+      groqEnabled: settings.groqEnabled,
       geminiEnabled: settings.geminiEnabled,
       openaiFallbackEnabled: settings.openaiFallbackEnabled,
       dailyAiBudgetUsd: settings.dailyAiBudgetUsd,
       monthlyAiBudgetUsd: settings.monthlyAiBudgetUsd,
       source: settings.source,
       providers: {
+        geminiCandidateAccess: config.geminiUserAccessConfirmed,
         groqConfigured: Boolean(config.groqApiKey),
         geminiConfigured: Boolean(config.geminiApiKey),
         geminiModel: config.geminiModel,
@@ -131,6 +134,7 @@ router.patch(
 
     const updates: Array<[string, unknown]> = [];
     if (body.aiEmergencyStop !== undefined) updates.push(["ai_emergency_stop", body.aiEmergencyStop]);
+    if (body.groqEnabled !== undefined) updates.push(["groq_enabled", body.groqEnabled]);
     if (body.geminiEnabled !== undefined) updates.push(["gemini_enabled", body.geminiEnabled]);
     if (body.openaiFallbackEnabled !== undefined) {
       updates.push(["openai_fallback_enabled", body.openaiFallbackEnabled]);
@@ -157,6 +161,7 @@ router.patch(
       reason: body.reason,
       previousValues: {
         aiEmergencyStop: prev.aiEmergencyStop,
+        groqEnabled: prev.groqEnabled,
         geminiEnabled: prev.geminiEnabled,
         openaiFallbackEnabled: prev.openaiFallbackEnabled,
         dailyAiBudgetUsd: prev.dailyAiBudgetUsd,
@@ -164,6 +169,7 @@ router.patch(
       },
       newValues: {
         aiEmergencyStop: next.aiEmergencyStop,
+        groqEnabled: next.groqEnabled,
         geminiEnabled: next.geminiEnabled,
         openaiFallbackEnabled: next.openaiFallbackEnabled,
         dailyAiBudgetUsd: next.dailyAiBudgetUsd,

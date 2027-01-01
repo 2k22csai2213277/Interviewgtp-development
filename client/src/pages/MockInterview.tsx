@@ -33,6 +33,8 @@ export default function MockInterview() {
   if (mock.stage === "lobby") {
     return (
       <MockLobby
+        voiceOnly={mock.voiceOnly}
+        onMode={mock.chooseMode}
         startError={mock.startError}
         restoring={mock.restoring}
         role={mock.role}
@@ -78,7 +80,9 @@ export default function MockInterview() {
       voiceName={mock.voiceName}
       muted={mock.muted}
       isFullscreen={mock.isFullscreen}
-      onToggleMute={() => mock.setMuted(!mock.muted)}
+      onToggleMute={() => {
+        if (!mock.speaking) mock.setMuted(!mock.muted);
+      }}
       onEnterFullscreen={mock.enterFullscreen}
       onExitFullscreen={mock.exitFullscreen}
       ending={mock.ending}
@@ -88,14 +92,15 @@ export default function MockInterview() {
       onEndSession={mock.endSession}
       messages={mock.messages}
       messagesEndRef={mock.messagesEndRef}
+      voiceOnly={mock.voiceOnly}
+      activity={mock.activity}
       answer={mock.answer}
       onAnswerChange={mock.setAnswer}
       onRespond={mock.respond}
       speech={{
         ...mock.speech,
         start: () => {
-          mock.stopZaraSpeech();
-          mock.speech.start();
+          if (!mock.speaking) mock.speech.start();
         }
       }}
       integrityEvents={mock.integrityEvents}

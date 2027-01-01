@@ -17,6 +17,7 @@ export interface PlatformFeatureFlags {
 export interface PlatformSettingsSnapshot {
   maintenanceMode: boolean;
   aiEmergencyStop: boolean;
+  groqEnabled: boolean;
   geminiEnabled: boolean;
   openaiFallbackEnabled: boolean;
   dailyAiBudgetUsd: number;
@@ -30,6 +31,7 @@ export interface PlatformSettingsSnapshot {
 export const DEFAULT_PLATFORM_SETTINGS: PlatformSettingsSnapshot = {
   maintenanceMode: false,
   aiEmergencyStop: false,
+  groqEnabled: true,
   geminiEnabled: true,
   openaiFallbackEnabled: true,
   dailyAiBudgetUsd: 5,
@@ -110,6 +112,7 @@ export const getPlatformSettings = async (forceRefresh = false): Promise<Platfor
     const snapshot: PlatformSettingsSnapshot = {
       maintenanceMode: asBool(map.get("maintenance_mode"), DEFAULT_PLATFORM_SETTINGS.maintenanceMode),
       aiEmergencyStop: asBool(map.get("ai_emergency_stop"), DEFAULT_PLATFORM_SETTINGS.aiEmergencyStop),
+      groqEnabled: asBool(map.get("groq_enabled"), DEFAULT_PLATFORM_SETTINGS.groqEnabled),
       geminiEnabled: asBool(map.get("gemini_enabled"), DEFAULT_PLATFORM_SETTINGS.geminiEnabled),
       openaiFallbackEnabled: asBool(
         map.get("openai_fallback_enabled"),

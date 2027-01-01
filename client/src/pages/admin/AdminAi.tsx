@@ -19,6 +19,7 @@ export default function AdminAi() {
   const queryClient = useQueryClient();
   const [range, setRange] = useState<"7d" | "30d" | "90d">("30d");
   const [aiEmergencyStop, setAiEmergencyStop] = useState(false);
+  const [groqEnabled, setGroqEnabled] = useState(true);
   const [geminiEnabled, setGeminiEnabled] = useState(true);
   const [openaiFallbackEnabled, setOpenaiFallbackEnabled] = useState(true);
   const [dailyBudget, setDailyBudget] = useState("25");
@@ -29,6 +30,7 @@ export default function AdminAi() {
     variant: "primary" | "danger";
     payload: {
       aiEmergencyStop?: boolean;
+      groqEnabled?: boolean;
       geminiEnabled?: boolean;
       openaiFallbackEnabled?: boolean;
       dailyAiBudgetUsd?: number;
@@ -52,6 +54,7 @@ export default function AdminAi() {
     const s = settingsQuery.data;
     if (!s) return;
     setAiEmergencyStop(s.aiEmergencyStop);
+    setGroqEnabled(s.groqEnabled);
     setGeminiEnabled(s.geminiEnabled);
     setOpenaiFallbackEnabled(s.openaiFallbackEnabled);
     setDailyBudget(String(s.dailyAiBudgetUsd));
@@ -61,6 +64,7 @@ export default function AdminAi() {
   const updateMutation = useMutation({
     mutationFn: (v: {
       aiEmergencyStop?: boolean;
+      groqEnabled?: boolean;
       geminiEnabled?: boolean;
       openaiFallbackEnabled?: boolean;
       dailyAiBudgetUsd?: number;
@@ -91,7 +95,7 @@ export default function AdminAi() {
     <div className="space-y-6">
       <AdminPageHeader
         title="AI Management"
-        description="Monitor Gemini/OpenAI usage, latency, fallback frequency, budget thresholds, and emergency kill switches. API keys are never exposed."
+        description="Monitor Groq, Gemini and OpenAI usage, latency, fallback frequency, budget thresholds, and emergency kill switches. API keys are never exposed."
         actions={
           <select
             aria-label="AI usage range"
@@ -112,8 +116,8 @@ export default function AdminAi() {
         <div className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-danger dark:border-red-900 dark:bg-[#3C1B21] dark:text-[#FF989B]">
           <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            <strong>Emergency AI Stop is ACTIVE.</strong> All Gemini/OpenAI requests are currently halted
-            across the API.
+            <strong>Emergency AI Stop is ACTIVE.</strong> All Groq, Gemini and OpenAI requests are currently
+            halted across the API.
           </span>
         </div>
       ) : null}
@@ -124,7 +128,7 @@ export default function AdminAi() {
           value={usage?.available ? (usage.totalRequests ?? 0) : "Pending 021"}
           hint={
             usage?.available
-              ? `Gemini: ${usage.geminiRequests ?? 0} · OpenAI: ${usage.openaiRequests ?? 0}`
+              ? `Groq: ${usage.groqRequests ?? 0} \u00b7 Gemini: ${usage.geminiRequests ?? 0} · OpenAI: ${usage.openaiRequests ?? 0}`
               : "Requires ai_usage_events"
           }
           icon={Cpu}
@@ -177,8 +181,22 @@ export default function AdminAi() {
               <div className="divide-y divide-border-default rounded-xl border border-border-default">
                 <div className="flex items-center justify-between px-4 py-3 text-sm">
                   <div>
-                    <p className="font-semibold text-ink">Gemini (Primary)</p>
-                    <p className="font-mono text-xs text-muted">{settings.providers.geminiModel}</p>
+                    <p className="font-semibold text-ink">Groq (primary)</p>
+                    <p className="text-xs text-muted">
+                      GPT-OSS 20B for live turns, 120B for grading and questions
+                    </p>
+                  </div>
+                  <Badge tone={settings.providers.groqConfigured ? "emerald" : "red"}>
+                    {settings.providers.groqConfigured ? "Key present" : "Missing key"}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3 text-sm">
+                  <div>
+                    <p className="font-semibold text-ink">Gemini (fallback)</p>
+                    <p className="font-mono text-xs text-muted">
+                      {settings.providers.geminiModel}{" "}
+                      {settings.providers.geminiCandidateAccess ? "" : "(public generation only)"}
+                    </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={settings.providers.geminiConfigured ? "emerald" : "red"}>
@@ -219,7 +237,7 @@ export default function AdminAi() {
                       title: aiEmergencyStop ? "Resume AI traffic" : "Activate Emergency AI Stop",
                       description: aiEmergencyStop
                         ? "AI generation and evaluation traffic will be re-enabled immediately."
-                        : "All Gemini and OpenAI requests will immediately be halted until manually re-enabled.",
+                        : "All Groq, Gemini and OpenAI requests will immediately be halted until manually re-enabled.",
                       variant: aiEmergencyStop ? "primary" : "danger",
                       payload: { aiEmergencyStop: !aiEmergencyStop }
                     })
@@ -234,9 +252,18 @@ export default function AdminAi() {
           <Card className="border-border-default bg-surface shadow-card">
             <CardContent className="space-y-4 p-5">
               <h2 className="font-display text-base font-bold text-ink">Routing & Budget Warnings</h2>
+              <label className="flex items-center justify-between rounded-xl border border-border-default px-4 py-3 text-sm font-semibold text-ink">
+                Enable Groq primary provider
+                <input
+                  type="checkbox"
+                  checked={groqEnabled}
+                  onChange={(event) => setGroqEnabled(event.target.checked)}
+                  className="h-4 w-4 accent-[#3158EB]"
+                />
+              </label>
               <label className="flex items-center justify-between rounded-xl border border-border-default px-4 py-3 text-sm">
                 <span>
-                  <span className="block font-semibold text-ink">Enable Gemini primary provider</span>
+                  <span className="block font-semibold text-ink">Enable Gemini fallback</span>
                   <span className="text-xs text-muted">Disable to force fallback handling</span>
                 </span>
                 <input
@@ -249,7 +276,9 @@ export default function AdminAi() {
               <label className="flex items-center justify-between rounded-xl border border-border-default px-4 py-3 text-sm">
                 <span>
                   <span className="block font-semibold text-ink">Enable OpenAI fallback provider</span>
-                  <span className="text-xs text-muted">Used when Gemini fails or rate limits</span>
+                  <span className="text-xs text-muted">
+                    Used for supported tasks if earlier providers fail
+                  </span>
                 </span>
                 <input
                   type="checkbox"
@@ -295,6 +324,7 @@ export default function AdminAi() {
                         "Changes take effect within 30 seconds across API instances and will be recorded in the audit log.",
                       variant: "primary",
                       payload: {
+                        groqEnabled,
                         geminiEnabled,
                         openaiFallbackEnabled,
                         dailyAiBudgetUsd: parsedDaily,

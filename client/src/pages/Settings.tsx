@@ -78,6 +78,14 @@ export default function Settings() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [openingPortal, setOpeningPortal] = useState(false);
+  const [cancelRequested, setCancelRequested] = useState(false);
+  const cancelRazor = useMutation({
+    mutationFn: () => api.post("/api/razorpay/cancel"),
+    onSuccess: () => {
+      setCancelRequested(true);
+      toast.success("Renewal cancellation requested.");
+    }
+  });
   const [portalError, setPortalError] = useState<string | null>(null);
   const isPro = profile?.plan === "pro";
 
@@ -350,7 +358,7 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {isPro ? (
+        {isPro || profile?.razorpay_subscription_id ? (
           <Card>
             <CardContent className="space-y-4">
               {profile?.billing_past_due ? (
@@ -368,23 +376,41 @@ export default function Settings() {
               <div>
                 <h2 className="font-display text-lg font-bold text-ink">Subscription &amp; billing</h2>
                 <p className="mt-1 text-sm text-muted">
-                  Manage your Pro subscription, payment method, invoices, or cancellation in the Stripe
-                  billing portal.
+                  {profile?.paid_until
+                    ? "Paid through " + new Date(profile.paid_until).toLocaleDateString()
+                    : "Manage your Pro subscription, payment method, invoices, or cancellation in the Stripe billing portal."}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              {profile?.razorpay_subscription_id ? (
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-[44px]"
-                  loading={openingPortal}
-                  onClick={() => void openBillingPortal()}
+                  loading={cancelRazor.isPending}
+                  disabled={cancelRequested}
+                  onClick={() => {
+                    if (window.confirm("Stop Razorpay renewals? You will keep access for the paid period."))
+                      cancelRazor.mutate();
+                  }}
                 >
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  Manage billing
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  {cancelRequested ? "Cancellation requested" : "Cancel Razorpay renewal"}
                 </Button>
-              </div>
+              ) : (
+                !profile?.paid_until && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-[44px]"
+                      loading={openingPortal}
+                      onClick={() => void openBillingPortal()}
+                    >
+                      <CreditCard className="h-4 w-4" aria-hidden="true" />
+                      Manage billing
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )
+              )}
               {portalError ? (
                 <p role="alert" className="text-sm text-red-700 dark:text-red-300">
                   {portalError}

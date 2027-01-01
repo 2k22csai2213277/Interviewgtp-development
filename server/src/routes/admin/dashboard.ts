@@ -85,7 +85,7 @@ router.get(
       ).size;
 
     // Optional Stage 4 tables (honestly report unavailable until migration 021 is applied)
-    const [aiRes, txRes] = await Promise.all([
+    const [aiRes, txRes, recurringRes] = await Promise.all([
       supabase
         .from("ai_usage_events")
         .select("provider, status, total_tokens, estimated_cost_usd, is_fallback")
@@ -95,7 +95,12 @@ router.get(
         .from("stripe_transactions_mirror")
         .select("amount_minor, currency, status, occurred_at")
         .gte("occurred_at", sinceIso)
-        .limit(5000)
+        .limit(5000),
+      supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("plan", "pro")
+        .or("stripe_subscription_id.not.is.null,razorpay_subscription_id.not.is.null")
     ]);
 
     const aiAvailable = !aiRes.error || !isMissingRelationError(aiRes.error);
@@ -111,6 +116,7 @@ router.get(
       aiStats = {
         available: true,
         totalRequests: rows.length,
+        groqRequests: rows.filter((r) => r.provider === "groq").length,
         geminiRequests: rows.filter((r) => r.provider === "gemini").length,
         openaiRequests: rows.filter((r) => r.provider === "openai").length,
         fallbackRequests: rows.filter((r) => r.is_fallback).length,
@@ -141,7 +147,7 @@ router.get(
         failedMinor,
         paidCount: rows.filter((r) => r.status === "paid").length,
         failedCount: rows.filter((r) => r.status === "failed").length,
-        mrrEstimateInr: (proUsersRes.count ?? 0) * 499
+        mrrEstimateInr: (recurringRes.count ?? 0) * 499
       };
     }
 
@@ -204,7 +210,12 @@ router.get(
         .from("ai_usage_events")
         .select("created_at, total_tokens, estimated_cost_usd")
         .gte("created_at", sinceIso)
-        .limit(5000)
+        .limit(5000),
+      supabase
+        .from("profiles")
+        .select("id", { count: "exact", head: true })
+        .eq("plan", "pro")
+        .or("stripe_subscription_id.not.is.null,razorpay_subscription_id.not.is.null")
     ]);
 
     const buckets = new Map<

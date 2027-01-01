@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { useSpeechRecognition } from "./useSpeechRecognition";
-import { useZaraSpeech } from "./useZaraSpeech";
+import { useMockResponses } from "./useMockResponses";
 import { useMockFocusEvents } from "./useMockFocusEvents";
 import { useMockLobbyConfig } from "./useMockLobbyConfig";
 import {
@@ -43,8 +42,8 @@ export const useMockInterviewSession = () => {
   const [streaming, setStreaming] = useState(false);
   const [ending, setEnding] = useState(false);
 
-  const speech = useSpeechRecognition(setAnswer);
-  const zara = useZaraSpeech();
+  const { voiceOnly, chooseMode, restoreMode, saveMode, activity, setReady, speech, zara, expired } =
+    useMockResponses(stage, remainingSeconds, streaming, ending, setAnswer, mountedRef, requestIdRef);
   const { speakText, stopZaraSpeech, unlockVoice } = zara;
   const focus = useMockFocusEvents(sessionId, stage === "active");
 
@@ -63,24 +62,6 @@ export const useMockInterviewSession = () => {
   );
 
   useEffect(() => {
-    mountedRef.current = true;
-    const cleanup = () => {
-      stopZaraSpeech();
-      speech.stop();
-    };
-    cleanup();
-    window.addEventListener("beforeunload", cleanup);
-    window.addEventListener("pagehide", cleanup);
-    return () => {
-      mountedRef.current = false;
-      requestIdRef.current += 1;
-      cleanup();
-      window.removeEventListener("beforeunload", cleanup);
-      window.removeEventListener("pagehide", cleanup);
-    };
-  }, [speech.stop, stopZaraSpeech]);
-
-  useEffect(() => {
     const resumeId = searchParams.get("session") || readActiveMockSessionId();
     if (!resumeId || sessionId || stage !== "lobby") return;
     let cancelled = false;
@@ -97,6 +78,7 @@ export const useMockInterviewSession = () => {
         if (restored.topicFilter) lobby.setTopicFilter(restored.topicFilter);
         if (restored.source) lobby.setSource(restored.source);
         if (restored.strictness) lobby.setStrictness(restored.strictness);
+        restoreMode(restored.id);
         setSessionId(restored.id);
         setCurrentSessionQuestionId(restored.currentSessionQuestionId);
         setPhase(restored.phase);
@@ -173,6 +155,7 @@ export const useMockInterviewSession = () => {
         duration: lobby.duration
       });
       if (!mountedRef.current || requestIdRef.current !== requestId) return;
+      saveMode(data.session.id);
       setSessionId(data.session.id);
       setCurrentSessionQuestionId(data.sessionQuestion?.id ?? null);
       setPhase(data.phase ?? "intro");
@@ -182,6 +165,7 @@ export const useMockInterviewSession = () => {
       saveActiveMockSessionId(data.session.id);
       syncSessionParam(data.session.id);
       speakText(data.message);
+      setReady(true);
     } catch (error) {
       if (!mountedRef.current || requestIdRef.current !== requestId) return;
       const message = extractMockStartError(error);
@@ -194,6 +178,7 @@ export const useMockInterviewSession = () => {
   };
 
   const endSession = async () => {
+    setReady(false);
     setEnding(true);
     stopZaraSpeech();
     speech.stop();
@@ -215,7 +200,7 @@ export const useMockInterviewSession = () => {
   };
 
   const respond = async () => {
-    if (!sessionId || !answer.trim() || streaming || ending) return;
+    if (zara.controls.speaking || expired || !sessionId || !answer.trim() || streaming || ending) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setConnectionError("You appear to be offline. Your answer is kept below — reconnect and click Retry.");
       return;
@@ -255,7 +240,10 @@ export const useMockInterviewSession = () => {
           if (typeof meta.remainingSeconds === "number") setRemainingSeconds(meta.remainingSeconds);
         }
       });
-      if (assistantReply.trim()) speakText(assistantReply);
+      if (mountedRef.current && assistantReply.trim()) {
+        speakText(assistantReply);
+        setReady(true);
+      }
     } catch (error) {
       stopZaraSpeech();
       setMessages(priorTranscript);
@@ -270,6 +258,9 @@ export const useMockInterviewSession = () => {
 
   return {
     ...lobby,
+    voiceOnly,
+    chooseMode,
+    activity,
     phase,
     remainingSeconds,
     stage,
@@ -279,7 +270,11 @@ export const useMockInterviewSession = () => {
     isOnline,
     messages,
     answer,
-    setAnswer,
+    setAnswer: (text: string) => {
+      speech.stop();
+      speech.syncText(text);
+      setAnswer(text);
+    },
     streaming,
     ending,
     ...zara.controls,

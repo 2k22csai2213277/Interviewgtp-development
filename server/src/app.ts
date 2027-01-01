@@ -20,6 +20,7 @@ import resumeRoutes from "./routes/resume";
 import voiceRoutes from "./routes/voice";
 import mockRoutes from "./routes/mock";
 import codeRoutes from "./routes/code";
+import razorRoutes, { razorWebhook } from "./routes/razorpay";
 import stripeRoutes, { stripeWebhook } from "./routes/stripe";
 import adminSecurityRoutes from "./routes/admin/security";
 import adminAuditLogRoutes from "./routes/admin/auditLogs";
@@ -65,6 +66,7 @@ export const createApiV1Router = () => {
   apiV1.use("/voice", express.json({ limit: "64kb" }), urlencoded, voiceRoutes);
   apiV1.use("/mock", express.json({ limit: "128kb" }), urlencoded, mockRoutes);
   apiV1.use("/code", express.json({ limit: "100kb" }), urlencoded, codeRoutes);
+  apiV1.use("/razorpay", express.json({ limit: "16kb" }), razorRoutes);
   apiV1.use("/stripe", express.json({ limit: "64kb" }), urlencoded, stripeRoutes);
   return apiV1;
 };
@@ -120,6 +122,7 @@ export const createApp = () => {
   app.use(requestIdMiddleware);
   app.use(httpLogger);
 
+  app.post(["/api/razorpay/webhook", "/api/v1/razorpay/webhook"], ...razorWebhook);
   app.post("/api/v1/stripe/webhook", ...stripeWebhook);
   app.post("/api/stripe/webhook", ...stripeWebhook);
 

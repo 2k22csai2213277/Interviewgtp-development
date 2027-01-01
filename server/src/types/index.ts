@@ -37,6 +37,8 @@ export interface Profile {
   streak_days: number;
   last_active_date: string | null;
   stripe_customer_id: string | null;
+  paid_until?: string | null;
+  razorpay_subscription_id?: string | null;
   stripe_subscription_id: string | null;
   onboarding_complete: boolean;
   target_companies: string[] | null;

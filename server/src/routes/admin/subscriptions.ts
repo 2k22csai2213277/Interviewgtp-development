@@ -50,7 +50,7 @@ router.get(
     let builder = supabase
       .from("profiles")
       .select(
-        "id, email, full_name, plan, billing_past_due, stripe_customer_id, stripe_subscription_id, last_stripe_event_at, created_at",
+        "id, email, full_name, plan, billing_past_due, stripe_customer_id, stripe_subscription_id, razorpay_subscription_id, paid_until, last_payment_ref, last_stripe_event_at, created_at",
         { count: "exact" }
       )
       .order("last_stripe_event_at", { ascending: false, nullsFirst: false })
